@@ -5,8 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/deck/primitives";
 
 const links = [
+  { href: "/takeover", label: "Offer" },
   { href: "/services", label: "Services" },
   { href: "/jobs", label: "Jobs" },
   { href: "/about", label: "About" },
@@ -58,19 +60,17 @@ export function SiteNav() {
   }, []);
 
   return (
-    <header className="glass-nav sticky top-0 z-40 w-full">
+    <header className="theme-dark sticky top-0 z-40 w-full border-b border-mist">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2" aria-label="GN Labs, home">
-          <span className="gradient-ring flex h-9 items-center justify-center rounded-lg bg-black px-2">
-            <Image
-              src="/brand/gn-labs-logo.png"
-              alt="GN Labs"
-              width={112}
-              height={112}
-              priority
-              className="h-6 w-auto"
-            />
-          </span>
+          <Image
+            src="/brand/gn-labs-logo-mono.png"
+            alt="GN Labs"
+            width={618}
+            height={455}
+            priority
+            className="h-9 w-auto"
+          />
         </Link>
 
         <div className="hidden items-center gap-9 md:flex">
@@ -78,7 +78,7 @@ export function SiteNav() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm tracking-[0.12em] text-mist-dim uppercase transition-colors hover:text-mist"
+              className="text-[0.75rem] font-bold tracking-[0.16em] text-mist-dim uppercase underline-offset-8 transition-colors hover:text-mist hover:underline"
             >
               {link.label}
             </Link>
@@ -86,13 +86,9 @@ export function SiteNav() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            render={<Link href="/consultation" />}
-            size="sm"
-            className="hidden sm:inline-flex"
-          >
+          <ButtonLink href="/consultation" size="sm" className="hidden sm:inline-flex">
             Book a Consultation
-          </Button>
+          </ButtonLink>
 
           <Button
             ref={toggleRef}
@@ -118,7 +114,7 @@ export function SiteNav() {
         <div
           id={menuId}
           ref={panelRef}
-          className="glass border-t border-glass-border px-4 pb-4 sm:px-6 md:hidden"
+          className="border-t border-glass-border px-4 pb-4 sm:px-6 md:hidden"
         >
           <div className="flex flex-col gap-1 pt-2">
             {links.map((link) => (
@@ -126,18 +122,19 @@ export function SiteNav() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm tracking-[0.12em] text-mist-dim uppercase transition-colors hover:bg-glass-strong hover:text-mist"
+                className="px-3 py-3 text-[0.75rem] font-bold tracking-[0.16em] text-mist-dim uppercase transition-colors hover:bg-glass-strong hover:text-mist"
               >
                 {link.label}
               </Link>
             ))}
-            <Button
-              render={<Link href="/consultation" onClick={() => setOpen(false)} />}
+            <ButtonLink
+              href="/consultation"
+              onClick={() => setOpen(false)}
               size="sm"
               className="mt-2 justify-center sm:hidden"
             >
               Book a Consultation
-            </Button>
+            </ButtonLink>
           </div>
         </div>
       )}

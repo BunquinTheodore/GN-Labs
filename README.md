@@ -17,17 +17,17 @@ job listings.
 - **Framework:** Next.js 16.3.5 (App Router, TypeScript, Turbopack dev
   server) on React 19.2.8 / react-dom 19.2.8.
 - **Styling:** Tailwind CSS v4 via `@tailwindcss/postcss`, with design
-  tokens defined using `@theme inline` in `app/globals.css` (a custom
-  glassmorphism material system: `.glass`, `.glass-strong`, `.glass-nav`,
-  with `prefers-reduced-transparency` and `prefers-reduced-motion`
-  fallbacks). Dark-first, single theme (no light mode toggle).
+  tokens defined using `@theme inline` in `app/globals.css`. Black and
+  white only, styled after the GN Labs proposal deck: scoped
+  `.theme-dark` / `.theme-light` bands and the deck classes (`.deck-box`,
+  `.deck-title`, `.deck-eyebrow`...). See PLAN.md, "2026-11-08".
 - **Component system:** shadcn/ui (`base-nova` style preset per
   `components.json`) built on `@base-ui/react` primitives, plus
   `class-variance-authority` for variants. Local UI primitives live in
   `components/ui/` (`badge.tsx`, `button.tsx`, `input.tsx`, `label.tsx`,
   `select.tsx`, `separator.tsx`, `textarea.tsx`) — note there is no
-  `card.tsx`; card-style surfaces use the custom `GlassCard` component
-  instead.
+  `card.tsx`; outlined surfaces use `Box` from
+  `components/deck/primitives.tsx` or `Panel` (`components/panel.tsx`).
 - **Icons:** `lucide-react`.
 - **Fonts:** `next/font/google` (self-hosted at build, not linked
   Google Fonts) — Geist for body text, Space Grotesk for display/headings.
@@ -78,9 +78,10 @@ job listings.
 
 ### Key directories
 
-- `components/` — `site-nav.tsx` (sticky glass nav with accessible mobile
-  menu), `site-footer.tsx`, `glass-card.tsx` (shared glass surface used in
-  place of a `Card` component), `consultation-form.tsx`,
+- `components/` — `site-nav.tsx` (sticky black nav with accessible mobile
+  menu), `site-footer.tsx`, `deck/primitives.tsx` (Band, Box, NumberedBox,
+  PriceTag, ButtonLink: what every page is built from), `panel.tsx`,
+  `takeover/` (the 90-Day Brand Takeover offer), `consultation-form.tsx`,
   `job-post-form.tsx`, `talent-join-form.tsx`.
 - `components/ui/` — shadcn/ui primitives (badge, button, input, label,
   select, separator, textarea).
@@ -99,9 +100,10 @@ job listings.
 - Firestore collections (the "database" for the job board and
   consultation form; there is no `data/` directory anymore) — `labs_jobs`,
   `labs_job_requests`, `labs_talent`, `labs_consultations`.
-- `app/globals.css` — design tokens (`--brand-primary` = cyan,
-  `--brand-secondary` = lime, `--brand-tertiary` = amber, shared with the
-  GN family palette) and the glass material system.
+- `app/globals.css` — black and white design tokens (the legacy
+  `--lime`/`--cyan`/`--amber` names all resolve to the foreground color)
+  and the deck system.
+- `lib/takeover-content.ts` — all copy for the `/takeover` offer page.
 
 ## 4. What exists
 
@@ -133,8 +135,8 @@ job listings.
   (Escape) close, click-outside close, auto-close on viewport resize past
   the `md` breakpoint, `aria-expanded`/`aria-controls`/`aria-label` on the
   mobile toggle.
-- Dark-first glassmorphism design system in `app/globals.css` with
-  `prefers-reduced-transparency` and `prefers-reduced-motion` fallbacks.
+- Black and white deck design system in `app/globals.css`, with a
+  `prefers-reduced-motion` fallback for the intro splash.
 - Honest failure handling on the Firestore-backed API routes: if a write
   throws, the route logs the failure server-side and returns
   `success: false` with a clear message, instead of a fake success.

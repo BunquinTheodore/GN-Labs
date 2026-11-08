@@ -1,10 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, Briefcase, MapPin, CalendarDays } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { GlassCard } from "@/components/glass-card";
+import { Band, ButtonLink } from "@/components/deck/primitives";
+import { Panel } from "@/components/panel";
 import { getJobBySlug, getJobs } from "@/lib/jobs";
 
 export async function generateStaticParams() {
@@ -37,29 +36,27 @@ export default async function JobDetailPage(props: PageProps<"/jobs/[slug]">) {
   }
 
   return (
-    <div className="px-4 py-20 sm:px-6">
-      <div className="mx-auto max-w-3xl">
-        <Button render={<Link href="/jobs" />} variant="ghost" size="sm" className="-ml-2 mb-6">
-          <ArrowLeft className="size-3.5" aria-hidden="true" />
-          Back to jobs
-        </Button>
+    <>
+      <section aria-labelledby="job-title" className="deck-band theme-dark">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+          <ButtonLink href="/jobs" variant="ghost" size="sm" className="-ml-4">
+            <ArrowLeft aria-hidden="true" />
+            Back to jobs
+          </ButtonLink>
 
-        <GlassCard>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1 className="font-display text-3xl font-semibold tracking-tight text-mist sm:text-4xl">
-                {job.title}
-              </h1>
-              <p className="mt-1 text-base text-mist-dim">{job.company}</p>
-            </div>
+          <div className="mt-12 flex flex-wrap items-center gap-3">
+            <p className="deck-eyebrow">{job.company}</p>
             {job.isExample && (
-              <Badge className="border-glass-border bg-glass text-amber">
+              <Badge variant="outline" className="border-mist">
                 Example listing
               </Badge>
             )}
           </div>
+          <h1 id="job-title" className="deck-title mt-3">
+            {job.title}
+          </h1>
 
-          <div className="mt-6 flex flex-wrap items-center gap-5 text-sm text-mist-dim">
+          <div className="mt-8 flex flex-wrap items-center gap-6 text-sm text-mist-dim">
             <span className="flex items-center gap-1.5">
               <MapPin className="size-3.5" aria-hidden="true" />
               {job.location}
@@ -74,13 +71,15 @@ export default async function JobDetailPage(props: PageProps<"/jobs/[slug]">) {
               Posted {job.postedAt}
             </span>
           </div>
+        </div>
+      </section>
 
-          <p className="mt-8 max-w-2xl whitespace-pre-line text-base leading-relaxed text-mist-dim">
-            {job.description}
-          </p>
+      <Band theme="light" id="role" eyebrow="The role">
+        <Panel className="flex flex-col gap-8">
+          <p className="deck-body max-w-3xl whitespace-pre-line text-lg">{job.description}</p>
 
           {job.tags.length > 0 && (
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
               {job.tags.map((tag) => (
                 <Badge key={tag} variant="secondary">
                   {tag}
@@ -88,8 +87,15 @@ export default async function JobDetailPage(props: PageProps<"/jobs/[slug]">) {
               ))}
             </div>
           )}
-        </GlassCard>
-      </div>
-    </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <ButtonLink href="/jobs/join">Join the talent list</ButtonLink>
+            <ButtonLink href="/jobs" variant="outline">
+              All roles
+            </ButtonLink>
+          </div>
+        </Panel>
+      </Band>
+    </>
   );
 }

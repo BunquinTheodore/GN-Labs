@@ -1,5 +1,12 @@
 # GN Labs: site plan
 
+> **Current design (2026-11-08): black and white only.** The site was
+> redesigned after the GN Labs proposal deck (`GN-Labs-Proposal-Pictures/`,
+> gitignored). This supersedes the lime/cyan/amber accents, glassmorphism,
+> shine, Poppins, `.step-title`, the ambient blobs and the three.js neural
+> field described in the older sections below; all of those were removed.
+> See "2026-11-08: black and white redesign" at the end of this file.
+
 GN Labs is a new AI-integration studio site in the GN Ventures family,
 scaffolded with Next.js (App Router), TypeScript, Tailwind CSS v4, and
 shadcn/ui, matching the stack used by the sibling GN Club site.
@@ -287,3 +294,38 @@ default to any future visual work on this site.
 - App Router file conventions in `app/`: `favicon.ico` (16/32/48), `icon.png` (512, rounded, transparent corners), `apple-icon.png` (180, opaque on black), `opengraph-image.png` (1200x630, ~72 KB, mark kept inside the central 630x630 square and 40 px+ from every edge) and `opengraph-image.alt.txt`. The old icon files and `opengraph-image.tsx` were removed.
 - No root `twitter-image`; `metadata.twitter.card = "summary_large_image"` is set in `app/layout.tsx` so X falls back to the OG image and per-page dynamic cards stay possible.
 - Reminder: Facebook, LinkedIn and X cache preview images, so re-scrape after deploy (Facebook Sharing Debugger, LinkedIn Post Inspector). Browsers also cache favicons aggressively; hard-refresh or reopen the tab to see the new one.
+
+## 2026-11-08: black and white redesign
+
+Asked for by the client: "redesign the whole website, make it black and
+white only, base the design on the pictures we have" (the proposal deck).
+
+- Tokens (`app/globals.css`): `:root`/`.theme-dark` = white on black,
+  `.theme-light` = black on white. Derived tokens are re-declared on every
+  theme scope so utilities flip inside a band. `.deck-invert` (a Box's
+  `highlight`) swaps to the opposite theme. Legacy accent names (`lime`,
+  `cyan`, `amber`, `glass*`) still exist but resolve to black/white/
+  hairlines, so no colour can leak back. `--radius` is 0.
+- Deck system (`components/deck/primitives.tsx`): `Band` (one section per
+  "slide", `theme` dark/light), `Box` (1px outlined square, `highlight`
+  inverts), `NumberedBox`, `PriceTag`, `ButtonLink` (Next `Link` with
+  `buttonVariants`; avoids the Base UI `nativeButton` warning).
+- Type: Josefin Sans 300 uppercase titles (0.06em), Josefin 400 box
+  titles (0.14em), Manrope 700 eyebrows/labels/buttons/nav (0.14 to
+  0.16em, wider than the workspace's 0.1 to 0.12em nav range, on purpose
+  to match the deck). Poppins removed, so the Poppins Bold `.step-title`
+  from commit 72189b8 is gone; /services steps use `NumberedBox`.
+- Removed: glass, shine and glow animations, ambient blobs, the three.js
+  neural field (`three` and `@types/three` uninstalled),
+  `AmbientVisibilityController`, `GlassCard` (now `Panel`).
+- Brand assets: `public/brand/gn-labs-logo-mono.png` (white mark, cropped)
+  replaces the colour logo in the nav; `app/icon.png`, `apple-icon.png`,
+  `favicon.ico` and `opengraph-image.png` were converted to monochrome.
+  The colour originals are in git history.
+- Pages: every page opens with a dark cover band, then alternates light and
+  dark bands. Team photo shown in grayscale (`.deck-photo`). Form errors
+  are monochrome (icon plus text).
+- New page `/takeover` (the 90-Day Brand Takeover offer, copy in
+  `lib/takeover-content.ts`), also linked as "Offer" in the nav and teased
+  on the homepage.
+

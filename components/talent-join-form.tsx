@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { GlassCard } from "@/components/glass-card";
+import { Panel } from "@/components/panel";
 
 type FieldErrors = Record<string, string>;
 
@@ -60,21 +60,21 @@ export function TalentJoinForm() {
 
   if (status === "success") {
     return (
-      <GlassCard className="flex flex-col items-center gap-3 py-12 text-center">
-        <CheckCircle2 className="size-10 text-lime" aria-hidden="true" />
-        <h2 className="font-display text-xl font-semibold tracking-tight text-mist">
+      <Panel className="flex flex-col items-center gap-3 py-12 text-center">
+        <CheckCircle2 className="size-10 text-mist" aria-hidden="true" />
+        <h2 className="text-3xl text-mist">
           You&apos;re on the list
         </h2>
         <p className="max-w-md text-sm text-mist-dim">{serverMessage}</p>
         <Button variant="outline" onClick={() => setStatus("idle")} className="mt-2">
           Add someone else
         </Button>
-      </GlassCard>
+      </Panel>
     );
   }
 
   return (
-    <GlassCard as="section">
+    <Panel as="section">
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
@@ -128,7 +128,7 @@ export function TalentJoinForm() {
           {status === "submitting" ? "Submitting" : "Join the talent list"}
         </Button>
       </form>
-    </GlassCard>
+    </Panel>
   );
 }
 

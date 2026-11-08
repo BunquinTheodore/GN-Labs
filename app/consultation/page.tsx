@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Band } from "@/components/deck/primitives";
 import { ConsultationForm } from "@/components/consultation-form";
 
 export const metadata: Metadata = {
@@ -9,21 +10,20 @@ export const metadata: Metadata = {
 
 export default function ConsultationPage() {
   return (
-    <div className="px-4 py-20 sm:px-6">
-      <div className="mx-auto max-w-2xl">
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-mist sm:text-5xl">
-          Book a Consultation
-        </h1>
-        <p className="mt-4 text-base text-mist-dim sm:text-lg">
-          Tell us a bit about your business and what you would like to
-          automate or integrate. We will follow up by email to confirm a
-          time.
-        </p>
-
-        <div className="mt-10">
+    <>
+      <Band
+        theme="dark"
+        headingLevel="h1"
+        id="page"
+        eyebrow="Consultation"
+        title="Book a Consultation"
+        intro="Tell us a bit about your business and what you would like to automate or integrate. We will follow up by email to confirm a time."
+      />
+      <Band theme="light" id="form" eyebrow="Your details">
+        <div className="max-w-3xl">
           <ConsultationForm />
         </div>
-      </div>
-    </div>
+      </Band>
+    </>
   );
 }

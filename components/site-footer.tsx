@@ -1,28 +1,37 @@
 import Link from "next/link";
 
+const footerLinks = [
+  { href: "/takeover", label: "Offer" },
+  { href: "/services", label: "Services" },
+  { href: "/jobs", label: "Jobs" },
+  { href: "/jobs/post", label: "Post a job" },
+  { href: "/jobs/join", label: "Join the talent list" },
+  { href: "/consultation", label: "Book a consultation" },
+];
+
+/** Mirrors the deck's slide footer: "GN LABS" left, a marker right. */
 export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-glass-border">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 text-sm text-mist-dim sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>© {year} GN Labs. Part of the GN Ventures family.</p>
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <Link href="/services" className="hover:text-mist">
-            Services
-          </Link>
-          <Link href="/jobs" className="hover:text-mist">
-            Jobs
-          </Link>
-          <Link href="/jobs/post" className="hover:text-mist">
-            Post a job
-          </Link>
-          <Link href="/jobs/join" className="hover:text-mist">
-            Join the talent list
-          </Link>
-          <Link href="/consultation" className="hover:text-mist">
-            Book a consultation
-          </Link>
+    <footer className="theme-dark border-t border-mist">
+      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-14 sm:px-6">
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-3">
+          {footerLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="deck-eyebrow deck-eyebrow-muted underline-offset-8 transition-colors hover:text-mist hover:underline"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="deck-eyebrow">GN Labs</p>
+          <p className="deck-eyebrow deck-eyebrow-muted">
+            © {year} / Part of GN Ventures
+          </p>
         </div>
       </div>
     </footer>

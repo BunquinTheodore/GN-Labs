@@ -42,3 +42,6 @@ next-env.d.ts
 
 .vercel
 .env*.local
+
+# Design reference (client proposal deck), not served
+/GN-Labs-Proposal-Pictures/

@@ -5,74 +5,106 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ---------------------------------------------------------------------
-   GN Labs design tokens.
+   GN Labs design tokens: black and white only.
 
-   Rebased around the "gn LABS" wordmark: lime/yellow-green "gn" on a
-   black background inside a blue-to-yellow gradient rounded-rect
-   border (same mark family as GN Academy/GN Club). Lime is now the
-   primary accent everywhere; the blue->yellow gradient (cyan/amber)
-   is used sparingly, as an accent on borders, hover states, and a
-   hero highlight, rather than as a base UI color.
+   Based on the GN Labs proposal deck. Flat black and white slides,
+   1px outlined square boxes, an inverted box for the one thing that
+   matters most, Josefin Sans light uppercase titles and Manrope for
+   everything else.
+
+   Two scoped themes. The page root is dark; any element with
+   .theme-light (or .theme-dark) re-declares the base values, and the
+   derived tokens below are recomputed on that element, so every
+   utility (bg-ink, text-mist, border-glass-border...) flips with it.
+   The legacy accent names (lime, cyan, amber) all resolve to the
+   foreground color so no colour can leak back in.
 --------------------------------------------------------------------- */
 
-:root {
-  --ink: #050605;
-  --ink-raised: #0e120d;
-  --ink-deep: #010201;
+:root,
+.theme-dark,
+.theme-light .deck-invert {
+  --ink: #000;
+  --mist: #fff;
+  --mist-dim: #a3a3a3;
+  --hairline: rgba(255, 255, 255, 0.22);
+  --wash: rgba(255, 255, 255, 0.08);
+}
 
-  /* glass surfaces: translucent, layered over the dark base */
-  --glass: rgba(255, 255, 255, 0.055);
-  --glass-strong: rgba(255, 255, 255, 0.095);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-highlight: rgba(255, 255, 255, 0.5);
+.theme-light,
+.theme-dark .deck-invert {
+  --ink: #fff;
+  --mist: #000;
+  --mist-dim: #4d4d4d;
+  --hairline: rgba(0, 0, 0, 0.18);
+  --wash: rgba(0, 0, 0, 0.05);
+}
 
-  /* shared GN family accents, sampled from the gn LABS logo pixels */
-  --lime: #caf14a;
-  --cyan: #17c9e2;
-  --amber: #f5dc2c;
+/* Derived tokens. Listed on every theme scope so they recompute there
+   (a custom property inherits its computed value, not its formula). */
+:root,
+.theme-dark,
+.theme-light,
+.deck-invert {
+  --ink-raised: var(--ink);
+  --ink-deep: var(--ink);
+  --line: var(--mist);
 
-  /* GN Labs leads with lime (the wordmark color); the cyan->amber
-     gradient pair is the sparing accent, not the base UI color */
-  --brand-primary: var(--lime);
-  --brand-secondary: var(--cyan);
-  --brand-tertiary: var(--amber);
-  --brand-gradient: linear-gradient(90deg, var(--cyan), var(--amber));
+  --glass: transparent;
+  --glass-strong: var(--wash);
+  --glass-border: var(--hairline);
+  --glass-highlight: var(--mist);
 
-  --mist: #eef3f5;
-  --mist-dim: #97a2a8;
+  --lime: var(--mist);
+  --cyan: var(--mist);
+  --amber: var(--mist);
+  --brand-primary: var(--mist);
+  --brand-secondary: var(--mist);
+  --brand-tertiary: var(--mist);
+  --brand-gradient: linear-gradient(var(--mist), var(--mist));
 
   --background: var(--ink);
   --foreground: var(--mist);
-  --card: var(--ink-raised);
+  --card: var(--ink);
   --card-foreground: var(--mist);
-  --popover: var(--ink-raised);
+  --popover: var(--ink);
   --popover-foreground: var(--mist);
-  --primary: var(--brand-primary);
-  --primary-foreground: var(--ink-deep);
-  --secondary: var(--glass-strong);
+  --primary: var(--mist);
+  --primary-foreground: var(--ink);
+  --secondary: var(--wash);
   --secondary-foreground: var(--mist);
-  --muted: var(--glass);
+  --muted: var(--wash);
   --muted-foreground: var(--mist-dim);
-  --accent: var(--glass-strong);
+  --accent: var(--wash);
   --accent-foreground: var(--mist);
-  --destructive: oklch(0.65 0.22 25);
-  --border: var(--glass-border);
-  --input: var(--glass-border);
-  --ring: var(--brand-primary);
-  --chart-1: var(--cyan);
-  --chart-2: var(--lime);
-  --chart-3: var(--amber);
-  --chart-4: oklch(0.6 0 0);
-  --chart-5: oklch(0.4 0 0);
-  --radius: 0.9rem;
-  --sidebar: var(--ink-raised);
+  /* Errors stay monochrome: they always carry an icon and text. */
+  --destructive: var(--mist);
+  --border: var(--hairline);
+  --input: color-mix(in srgb, var(--mist) 45%, transparent);
+  --ring: var(--mist);
+  --chart-1: var(--mist);
+  --chart-2: var(--mist-dim);
+  --chart-3: var(--hairline);
+  --chart-4: var(--mist-dim);
+  --chart-5: var(--hairline);
+  --sidebar: var(--ink);
   --sidebar-foreground: var(--mist);
-  --sidebar-primary: var(--brand-primary);
-  --sidebar-primary-foreground: var(--ink-deep);
-  --sidebar-accent: var(--glass-strong);
+  --sidebar-primary: var(--mist);
+  --sidebar-primary-foreground: var(--ink);
+  --sidebar-accent: var(--wash);
   --sidebar-accent-foreground: var(--mist);
-  --sidebar-border: var(--glass-border);
-  --sidebar-ring: var(--brand-primary);
+  --sidebar-border: var(--hairline);
+  --sidebar-ring: var(--mist);
+}
+
+:root {
+  --radius: 0rem;
+}
+
+.theme-dark,
+.theme-light,
+.deck-invert {
+  background-color: var(--ink);
+  color: var(--mist);
 }
 
 @theme inline {
@@ -82,6 +114,7 @@
   --color-glass: var(--glass);
   --color-glass-strong: var(--glass-strong);
   --color-glass-border: var(--glass-border);
+  --color-line: var(--line);
   --color-lime: var(--lime);
   --color-cyan: var(--cyan);
   --color-amber: var(--amber);
@@ -95,7 +128,7 @@
   --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-ui: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-ui: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -129,11 +162,11 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --radius-sm: calc(var(--radius) * 0.55);
-  --radius-md: calc(var(--radius) * 0.8);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
 }
 
 @layer base {
@@ -148,17 +181,12 @@
     font-size: 16px;
     line-height: 1.6;
   }
-  /* Tailwind's default leading for text-4xl+ is tight (near 1),
-     which reads cramped once a heading wraps to two lines. Give every
-     heading level breathing room and let long titles wrap gracefully. */
   h1,
   h2,
   h3,
   h4 {
     @apply font-sans text-balance;
-    letter-spacing: -0.01em;
   }
-  /* UI text: Poppins. Weights are limited to the three loaded files. */
   button,
   input,
   select,
@@ -169,12 +197,6 @@
   [data-slot="badge"] {
     font-family: var(--font-ui);
   }
-  h1 {
-    line-height: 1.08;
-  }
-  h2 {
-    line-height: 1.2;
-  }
   h3,
   h4 {
     line-height: 1.3;
@@ -182,311 +204,100 @@
   p {
     text-wrap: pretty;
   }
+  ::selection {
+    background: var(--mist);
+    color: var(--ink);
+  }
 }
 
 /* ---------------------------------------------------------------------
-   Glass material system
-
-   One consistent glass language used everywhere: nav, cards, panels,
-   forms, modals. backdrop-filter blur(20-24px) saturate(150-180%),
-   a 1px inset highlight on the top edge, soft lime-tinted shadow.
-   Falls back to a solid fill when the OS asks for reduced transparency.
+   Deck system: the pieces every page is built from.
 --------------------------------------------------------------------- */
 @layer components {
-  .glass {
-    position: relative;
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-lg);
-    backdrop-filter: blur(22px) saturate(165%);
-    -webkit-backdrop-filter: blur(22px) saturate(165%);
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.08) inset,
-      0 18px 40px -20px rgba(202, 241, 74, 0.18),
-      0 2px 10px -4px rgba(0, 0, 0, 0.5);
-  }
-
-  .glass-strong {
-    background: var(--glass-strong);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-  }
-
-  /* Only actual card surfaces zoom on hover -- not the badge pill or the
-     mobile nav sheet, which also use .glass but aren't cards. */
-  .glass-card {
-    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .glass-card:hover {
-    transform: scale(1.03);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .glass-card:hover {
-      transform: none;
-    }
-  }
-
-  .glass-nav {
-    background: rgba(10, 12, 15, 0.55);
-    border-bottom: 1px solid var(--glass-border);
-    backdrop-filter: blur(20px) saturate(160%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-  }
-
-  /* Sparing blue->yellow gradient accent, lifted from the logo's
-     rounded-rect border. Used on the nav mark, a hero highlight, and
-     hover/focus states -- never as a base fill. */
-  .gradient-ring {
+  /* One full-width band per "slide". */
+  .deck-band {
     position: relative;
   }
-  .gradient-ring::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.5px;
-    pointer-events: none;
-    background: var(--brand-gradient);
-    -webkit-mask:
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0.75;
-    transition: opacity 0.2s ease;
+
+  /* Small bold spaced label above a title ("WHAT IS INCLUDED"). */
+  .deck-eyebrow {
+    font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mist);
   }
-  .gradient-ring:hover::before,
-  .gradient-ring:focus-visible::before {
-    opacity: 1;
+  .deck-eyebrow-muted {
+    color: var(--mist-dim);
   }
 
-  .gradient-text {
-    background: var(--brand-gradient);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .deck-title {
+    font-family: var(--font-title);
+    font-weight: 300;
+    font-size: clamp(2.4rem, 6.2vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mist);
   }
 
-  /* top-edge inset highlight, the signature glass seam. Also carries the
-     pulsing glow (see glass-glow-pulse below): box-shadow itself is static
-     here, only this pseudo-element's opacity animates, so the pulse is
-     compositor-only instead of forcing a box-shadow repaint every frame. */
-  .glass::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.35),
-      rgba(255, 255, 255, 0) 40%
-    );
-    -webkit-mask:
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.16) inset,
-      0 22px 52px -18px rgba(202, 241, 74, 0.34),
-      0 2px 14px -3px rgba(0, 0, 0, 0.55);
-    animation: glass-glow-pulse 5.5s ease-in-out infinite;
-    z-index: 1;
+  .deck-intro {
+    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+    line-height: 1.6;
+    color: var(--mist);
   }
 
-  /* ---------------------------------------------------------------
-     Continuous shine: a soft diagonal light sweep plus a slow glow
-     pulse on the tinted shadow, applied to every glass surface (cards,
-     nav pills, feature/job cards) and to buttons via .button-glass.
-     Kept subtle -- bright and premium, not a garish loading shimmer.
-  --------------------------------------------------------------- */
-  .glass,
-  .button-glass {
-    overflow: hidden;
-    isolation: isolate;
-  }
-  .glass::after,
-  .button-glass::after {
-    content: "";
-    position: absolute;
-    inset: -60% -25%;
-    background: linear-gradient(
-      100deg,
-      transparent 35%,
-      rgba(255, 255, 255, 0.16) 47%,
-      rgba(255, 255, 255, 0.32) 50%,
-      rgba(255, 255, 255, 0.16) 53%,
-      transparent 65%
-    );
-    transform: translateX(-140%);
-    pointer-events: none;
-    z-index: 1;
-    mix-blend-mode: overlay;
-    animation: shine-sweep 6.5s ease-in-out infinite;
-  }
-  .glass > *,
-  .button-glass > * {
+  /* Outlined square box. */
+  .deck-box {
     position: relative;
-    z-index: 2;
+    border: 1px solid var(--line);
+    background-color: var(--ink);
+    color: var(--mist);
   }
 
-  @keyframes shine-sweep {
-    0%,
-    15% {
-      transform: translateX(-140%);
-    }
-    60%,
-    100% {
-      transform: translateX(140%);
-    }
+  .deck-box-title {
+    font-family: var(--font-josefin-regular), var(--font-title);
+    font-weight: 400;
+    font-size: clamp(1.1rem, 1.7vw, 1.4rem);
+    line-height: 1.3;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mist);
   }
 
-  /* Opacity-only: lets the browser run this on the compositor instead of
-     repainting a box-shadow every frame on every .glass/.button-glass
-     surface on the page. */
-  @keyframes glass-glow-pulse {
-    0%,
-    100% {
-      opacity: 0.45;
-    }
-    50% {
-      opacity: 1;
-    }
+  .deck-body {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--mist);
   }
 
-  /* Buttons get their own glass shell: a translucent, blurred, brand
-     tinted surface with the same seam + shine language as cards. */
-  .button-glass {
-    position: relative;
-    backdrop-filter: blur(14px) saturate(160%);
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
-  }
-  .button-glass::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.5),
-      rgba(255, 255, 255, 0) 55%
-    );
-    -webkit-mask:
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.16) inset,
-      0 22px 52px -18px rgba(202, 241, 74, 0.34),
-      0 2px 14px -3px rgba(0, 0, 0, 0.55);
-    animation: glass-glow-pulse 5.5s ease-in-out infinite;
-    z-index: 1;
+  .deck-figure {
+    font-family: var(--font-title);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--mist);
   }
 
-  /* Backgrounded tab: freeze every infinite animation on this page.
-     Toggled by AmbientVisibilityController via the Page Visibility API --
-     none of this depends on scroll position, so a plain global class is
-     enough (per-card off-screen gating is handled separately via
-     content-visibility on the job list). */
-  .tab-hidden .glass::before,
-  .tab-hidden .glass::after,
-  .tab-hidden .button-glass::before,
-  .tab-hidden .button-glass::after {
-    animation-play-state: paused;
+  .deck-numeral {
+    font-family: var(--font-title);
+    font-weight: 300;
+    font-size: clamp(4rem, 8vw, 6rem);
+    line-height: 1;
+    color: var(--mist);
   }
 
-  /* Glass shine and glow pulse hold their resting frame until the first real
-     user input (AmbientVisibilityController adds .gn-live to <html>). Nothing
-     composites or repaints continuously during load, and an idle audit sees a
-     calm page; the first pointer, touch, scroll or key press starts them. */
-  html:not(.gn-live) .glass::before,
-  html:not(.gn-live) .glass::after,
-  html:not(.gn-live) .button-glass::before,
-  html:not(.gn-live) .button-glass::after {
-    animation-play-state: paused;
+  /* Photos stay in the palette. */
+  .deck-photo {
+    filter: grayscale(1) contrast(1.05);
   }
 
-  /* ---------------------------------------------------------------
-     Ambient poster: static brand-colored blobs plus a very faint grid,
-     fixed behind all page content (the neural-field canvas supplies the
-     motion once the visitor interacts).
-  --------------------------------------------------------------- */
-  .ambient-bg {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-    background: var(--ink);
-  }
-  .ambient-blob {
-    position: absolute;
-    border-radius: 9999px;
-    /* No blur() filter: the radial gradient already fades to transparent, and a
-       90px blur over three 40rem layers was a large mobile paint cost. The
-       blob is now a plain composited transform layer. */
-    opacity: 0.24;
-    contain: strict;
-  }
-  .ambient-blob-lime {
-    top: -12%;
-    left: -8%;
-    width: 42rem;
-    height: 42rem;
-    background: radial-gradient(circle, var(--lime), transparent 70%);
-  }
-  .ambient-blob-cyan {
-    bottom: -18%;
-    right: -12%;
-    width: 38rem;
-    height: 38rem;
-    background: radial-gradient(circle, var(--cyan), transparent 70%);
-  }
-  .ambient-blob-amber {
-    top: 28%;
-    right: 12%;
-    width: 26rem;
-    height: 26rem;
-    background: radial-gradient(circle, var(--amber), transparent 70%);
-    opacity: 0.16;
-  }
-  .ambient-grid {
-    position: absolute;
-    inset: -10%;
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-    background-size: 56px 56px;
-  }
-
-  /* Large-radius blur filters cost disproportionately more on mobile GPUs
-     than on desktop; shrink the blobs and their blur radius under the
-     width where they'd mostly be off-canvas anyway. */
-  @media (max-width: 640px) {
-    .ambient-blob-lime,
-    .ambient-blob-cyan {
-      width: 24rem;
-      height: 24rem;
-    }
-    .ambient-blob-amber {
-      width: 16rem;
-      height: 16rem;
-    }
-  }
-
-  /* ---------------------------------------------------------------
-     Intro splash: fullscreen black overlay with the wordmark, shown
-     on every fresh document load (SSR'd so it paints before any JS
-     runs, no flash of the real page). Holds for 1s, then fades and
-     scales away via pure CSS (animation-delay), never re-triggering
-     on client-side route transitions because the layout that renders
-     it is not remounted by next/link navigation.
-  --------------------------------------------------------------- */
+  /* -------------------------------------------------------------------
+     Intro splash: fullscreen black overlay with the wordmark, shown on
+     every fresh document load (SSR'd, pure CSS). Holds 1s then fades.
+  ------------------------------------------------------------------- */
   .gn-splash {
     position: fixed;
     inset: 0;
@@ -494,19 +305,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--ink-deep);
+    background: #000;
     animation: gn-splash-out 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     animation-delay: 1s;
   }
 
-  /* Keeps the real page content (nav links, etc.) out of the tab order
-     and unfocusable for as long as the opaque splash visually covers
-     it. `visibility: hidden` removes descendants from focus/tab order
-     without any JS, and is visually indistinguishable from "shown"
-     here because the fullscreen splash fully occludes the page for
-     this entire window anyway. Delay matches the splash's 1s hold +
-     0.7s fade (see .gn-splash above); the reduced-motion override
-     below shortens it to match that mode's much shorter hold. */
+  /* Keeps the page out of the tab order while the splash covers it. */
   .gn-content-guard {
     visibility: hidden;
     animation: gn-content-reveal 1ms linear forwards;
@@ -526,35 +330,20 @@
     font-family: var(--font-title);
     font-weight: 300;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.08em;
     font-size: clamp(2.25rem, 7vw, 4.25rem);
-    color: var(--mist);
-    text-shadow: 0 0 42px rgba(202, 241, 74, 0.35);
+    color: #fff;
   }
 
   @keyframes gn-splash-out {
     0% {
       opacity: 1;
-      transform: scale(1);
     }
     100% {
       opacity: 0;
-      transform: scale(1.05);
       visibility: hidden;
       pointer-events: none;
     }
-  }
-}
-
-/* Reduced transparency: swap translucent blur surfaces for solid fills */
-@media (prefers-reduced-transparency: reduce) {
-  .glass,
-  .glass-strong,
-  .glass-nav,
-  .button-glass {
-    background: var(--ink-raised);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 
@@ -568,41 +357,7 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-
-  /* Explicit static fallbacks so the "frozen" frame still reads as
-     bright and shiny (a fixed sweep highlight, a settled glow) rather
-     than an arbitrary snapshot of an in-progress animation. */
-  .glass,
-  .button-glass {
-    animation: none !important;
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.14) inset,
-      0 20px 46px -18px rgba(202, 241, 74, 0.28),
-      0 2px 12px -4px rgba(0, 0, 0, 0.55) !important;
-  }
-  .glass::before,
-  .button-glass::before {
-    animation: none !important;
-    opacity: 1 !important;
-  }
-  .glass::after,
-  .button-glass::after {
-    animation: none !important;
-    transform: translateX(0) !important;
-    opacity: 0.5;
-  }
-
-  /* Splash: honor reduced motion with a much shorter hold and a
-     near-instant fade (duration already forced to 0.001ms above)
-     instead of forcing the full 1s hold plus theatrical animation. */
-  .gn-splash {
-    animation-delay: 0.15s !important;
-  }
-
-  /* Match the content guard's reveal delay to the splash's shortened
-     0.15s hold (its animation-duration is already forced to 0.001ms
-     by the blanket rule above), so keyboard focus is unblocked as
-     soon as the splash actually finishes in this mode. */
+  .gn-splash,
   .gn-content-guard {
     animation-delay: 0.15s !important;
   }
@@ -610,68 +365,20 @@
 
 /* ---------------------------------------------------------------------
    Titles: Josefin Sans 300, ALL CAPS via CSS (copy stays sentence case).
-   Deliberately unlayered so it beats Tailwind utilities such as
-   font-semibold / tracking-tight that are repeated on each heading in JSX.
-   Opt out per heading with the .heading-plain class.
+   Unlayered so it beats Tailwind utilities repeated on headings in JSX.
+   Opt out per heading with .heading-plain.
 --------------------------------------------------------------------- */
 h1:not(.heading-plain),
 h2:not(.heading-plain) {
   font-family: var(--font-title);
   font-weight: 300;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  line-height: 1.12;
+  letter-spacing: 0.06em;
+  line-height: 1.08;
   overflow-wrap: break-word;
-}
-h2:not(.heading-plain) {
-  line-height: 1.2;
 }
 h1.heading-plain,
 h2.heading-plain {
   font-family: var(--font-sans);
   text-transform: none;
-}
-
-/* Process step titles on /services: Poppins 700 (real bold face, own
-   next/font declaration), caps kept, with a short lime accent bar. Higher
-   specificity than the unlayered h2:not(.heading-plain) rule. */
-h2.step-title:not(.heading-plain) {
-  font-family: var(--font-poppins-bold), ui-sans-serif, system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 1.375rem;
-  letter-spacing: 0.06em;
-  color: var(--mist);
-}
-h2.step-title::after {
-  content: "";
-  display: block;
-  width: 24px;
-  height: 2px;
-  margin-top: 0.5rem;
-  border-radius: 1px;
-  background: var(--lime);
-}
-
-/* Interactive neural-field background. Sits above .ambient-bg (the static
-   poster) and below page content. Fades in only once WebGL is running. */
-.neural-field {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-.neural-field[data-ready="true"] {
-  opacity: 1;
-}
-/* The canvas replaces the grid once running; the blobs stay painted as the
-   static poster beneath it. */
-body:has(.neural-field[data-ready="true"]) .ambient-grid {
-  display: none;
-}
-.neural-field canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
 }

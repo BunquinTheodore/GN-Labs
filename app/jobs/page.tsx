@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Briefcase, MapPin, ArrowRight, Inbox } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Briefcase, MapPin, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { GlassCard } from "@/components/glass-card";
+import { Band, Box, BoxBody, ButtonLink } from "@/components/deck/primitives";
+import { Panel } from "@/components/panel";
 import { getJobs } from "@/lib/jobs";
 
 export const metadata: Metadata = {
@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   description: "Open roles and talent opportunities from GN Labs.",
 };
 
-// Keeps the number of simultaneously blurred, animating GlassCards bounded
-// even if the Firestore-backed role list grows well past a single screen.
+// Keeps the rendered list bounded even if the Firestore-backed role list
+// grows well past a single screen.
 const MAX_VISIBLE_JOBS = 40;
 
 export default async function JobsPage() {
@@ -20,66 +20,53 @@ export default async function JobsPage() {
   const jobs = allJobs.slice(0, MAX_VISIBLE_JOBS);
 
   return (
-    <div className="px-4 py-20 sm:px-6">
-      <div className="mx-auto max-w-5xl">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="font-display text-4xl font-semibold tracking-tight text-mist sm:text-5xl">
-              Jobs
-            </h1>
-            <p className="mt-3 max-w-xl text-base text-mist-dim">
-              Roles from GN Labs and companies building with us.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Button render={<Link href="/jobs/post" />} variant="outline">
+    <>
+      <Band
+        theme="dark"
+        headingLevel="h1"
+        id="jobs"
+        eyebrow="Careers"
+        title="Jobs"
+        intro="Roles from GN Labs and companies building with us."
+        actions={
+          <>
+            <ButtonLink href="/jobs/join">Join the talent list</ButtonLink>
+            <ButtonLink href="/jobs/post" variant="outline">
               Post a job
-            </Button>
-            <Button render={<Link href="/jobs/join" />} variant="secondary">
-              Join the talent list
-            </Button>
-          </div>
-        </div>
+            </ButtonLink>
+          </>
+        }
+      />
 
-        <div className="mt-10 flex flex-col gap-4">
-          {jobs.length === 0 ? (
-            <GlassCard className="flex flex-col items-center gap-3 py-16 text-center">
-              <Inbox className="size-8 text-mist-dim" aria-hidden="true" />
-              <h2 className="font-display text-lg font-semibold tracking-tight text-mist">
-                No open roles right now
-              </h2>
-              <p className="max-w-sm text-sm text-mist-dim">
-                Check back soon, or join the talent list so we can reach
-                you when a role fits.
-              </p>
-              <Button render={<Link href="/jobs/join" />} className="mt-2">
-                Join the talent list
-              </Button>
-            </GlassCard>
-          ) : (
-            jobs.map((job) => (
-              <GlassCard
+      <Band theme="light" id="open-roles" eyebrow="Open roles">
+        {jobs.length === 0 ? (
+          <Box as="div" title="No open roles right now" className="py-16">
+            <BoxBody>
+              Check back soon, or join the talent list so we can reach you
+              when a role fits.
+            </BoxBody>
+            <ButtonLink href="/jobs/join" className="mt-3">
+              Join the talent list
+            </ButtonLink>
+          </Box>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2">
+            {jobs.map((job) => (
+              <Panel
                 key={job.slug}
                 as="article"
-                // content-visibility skips paint/layout (and pauses the
-                // .glass animations inside) for rows scrolled off-screen,
-                // so blur+animation cost stays flat as the list grows.
-                className="flex flex-col gap-3 [content-visibility:auto] [contain-intrinsic-size:0_220px]"
+                className="flex flex-col gap-4 [content-visibility:auto] [contain-intrinsic-size:0_280px]"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-lg font-semibold tracking-tight text-mist">
-                      <Link href={`/jobs/${job.slug}`} className="hover:text-lime">
+                    <h2 className="text-2xl text-mist">
+                      <Link href={`/jobs/${job.slug}`} className="underline-offset-6 hover:underline">
                         {job.title}
                       </Link>
                     </h2>
-                    <p className="text-sm text-mist-dim">{job.company}</p>
+                    <p className="deck-eyebrow deck-eyebrow-muted mt-2">{job.company}</p>
                   </div>
-                  {job.isExample && (
-                    <Badge className="border-glass-border bg-glass text-amber">
-                      Example
-                    </Badge>
-                  )}
+                  {job.isExample && <Badge variant="outline" className="border-mist">Example</Badge>}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 text-sm text-mist-dim">
@@ -94,19 +81,19 @@ export default async function JobsPage() {
                   </span>
                 </div>
 
-                <p className="text-sm text-mist-dim">{job.summary}</p>
+                <p className="deck-body">{job.summary}</p>
 
-                <div>
-                  <Button render={<Link href={`/jobs/${job.slug}`} />} variant="outline" size="sm">
+                <div className="mt-auto pt-2">
+                  <ButtonLink href={`/jobs/${job.slug}`} variant="outline" size="sm">
                     View role
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
-                  </Button>
+                    <ArrowRight aria-hidden="true" />
+                  </ButtonLink>
                 </div>
-              </GlassCard>
-            ))
-          )}
-        </div>
-      </div>
-    </div>
+              </Panel>
+            ))}
+          </div>
+        )}
+      </Band>
+    </>
   );
 }

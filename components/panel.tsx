@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export function GlassCard({
+/** Outlined square container (a deck box without the centered layout). */
+export function Panel({
   className,
   children,
   as: Tag = "div",
@@ -10,5 +11,5 @@ export function GlassCard({
   children: ReactNode;
   as?: "div" | "article" | "section";
 }) {
-  return <Tag className={cn("glass glass-card p-6", className)}>{children}</Tag>;
+  return <Tag className={cn("deck-box p-6 sm:p-9", className)}>{children}</Tag>;
 }
