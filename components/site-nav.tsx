@@ -73,7 +73,7 @@ export function SiteNav() {
             width={618}
             height={455}
             priority
-            className="h-12 w-auto max-w-none"
+            className="h-11 w-auto max-w-none lg:h-9"
           />
         </Link>
 
