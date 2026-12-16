@@ -7,15 +7,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Solid foreground block (white on black, black on white). Hover
-        // inverts it to an outline, the same way the deck inverts boxes.
-        default: "border-mist bg-mist text-ink hover:bg-transparent hover:text-mist",
+        // Solid logo lime (black inside a lime .deck-invert box). Hover
+        // turns it into an outline, the same way the deck inverts boxes.
+        default: "border-primary bg-primary text-primary-foreground hover:border-mist hover:bg-transparent hover:text-mist",
         outline:
           "border-mist bg-transparent text-mist hover:bg-mist hover:text-ink aria-expanded:bg-mist aria-expanded:text-ink",
         secondary:
           "border-glass-border bg-glass-strong text-mist hover:border-mist aria-expanded:border-mist",
         ghost: "text-mist hover:bg-glass-strong aria-expanded:bg-glass-strong",
-        destructive: "border-mist bg-transparent text-mist hover:bg-mist hover:text-ink",
+        destructive: "border-destructive bg-transparent text-destructive hover:bg-destructive hover:text-ink",
         link: "text-mist underline underline-offset-4 hover:no-underline",
       },
       size: {

@@ -5,38 +5,55 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ---------------------------------------------------------------------
-   GN Labs design tokens: black and white only.
+   GN Labs design tokens.
 
-   Based on the GN Labs proposal deck. Flat black and white slides,
-   1px outlined square boxes, an inverted box for the one thing that
-   matters most, Josefin Sans light uppercase titles and Manrope for
-   everything else.
+   Layout comes from the GN Labs proposal deck (square 1px boxes, Josefin
+   Sans light uppercase titles, Manrope for everything else). Colour comes
+   from the gn LABS logo: lime wordmark, cyan-to-amber border, on black.
 
-   Two scoped themes. The page root is dark; any element with
-   .theme-light (or .theme-dark) re-declares the base values, and the
-   derived tokens below are recomputed on that element, so every
-   utility (bg-ink, text-mist, border-glass-border...) flips with it.
-   The legacy accent names (lime, cyan, amber) all resolve to the
-   foreground color so no colour can leak back in.
+   Two scoped themes. The page root is dark; any element with .theme-light
+   (or .theme-dark) re-declares the base values, and the derived tokens
+   below are recomputed on that element. .deck-invert (a Box's `highlight`)
+   is a solid lime block. Lime is too light to read as text on white, so
+   --brand-text is a darkened lime there.
 --------------------------------------------------------------------- */
 
 :root,
-.theme-dark,
-.theme-light .deck-invert {
-  --ink: #000;
+.theme-dark {
+  --ink: #050605;
   --mist: #fff;
-  --mist-dim: #a3a3a3;
+  --mist-dim: #a3a9a0;
   --hairline: rgba(255, 255, 255, 0.22);
-  --wash: rgba(255, 255, 255, 0.08);
+  --wash: rgba(202, 241, 74, 0.1);
+  --brand-text: #caf14a;
+  --cta: #caf14a;
+  --cta-foreground: #050605;
+  --error: #ff9b91;
 }
 
-.theme-light,
-.theme-dark .deck-invert {
+.theme-light {
   --ink: #fff;
-  --mist: #000;
-  --mist-dim: #4d4d4d;
+  --mist: #050605;
+  --mist-dim: #4d514a;
   --hairline: rgba(0, 0, 0, 0.18);
-  --wash: rgba(0, 0, 0, 0.05);
+  --wash: rgba(202, 241, 74, 0.22);
+  --brand-text: #4c6200;
+  --cta: #caf14a;
+  --cta-foreground: #050605;
+  --error: #a8190f;
+}
+
+.theme-dark .deck-invert,
+.theme-light .deck-invert {
+  --ink: #caf14a;
+  --mist: #050605;
+  --mist-dim: #2f3818;
+  --hairline: rgba(0, 0, 0, 0.25);
+  --wash: rgba(0, 0, 0, 0.07);
+  --brand-text: #050605;
+  --cta: #050605;
+  --cta-foreground: #caf14a;
+  --error: #7d120b;
 }
 
 /* Derived tokens. Listed on every theme scope so they recompute there
@@ -54,13 +71,12 @@
   --glass-border: var(--hairline);
   --glass-highlight: var(--mist);
 
-  --lime: var(--mist);
-  --cyan: var(--mist);
-  --amber: var(--mist);
-  --brand-primary: var(--mist);
-  --brand-secondary: var(--mist);
-  --brand-tertiary: var(--mist);
-  --brand-gradient: linear-gradient(var(--mist), var(--mist));
+  --lime: #caf14a;
+  --cyan: #17c9e2;
+  --amber: #f5dc2c;
+  --brand-primary: var(--lime);
+  --brand-secondary: var(--cyan);
+  --brand-tertiary: var(--amber);
 
   --background: var(--ink);
   --foreground: var(--mist);
@@ -68,16 +84,15 @@
   --card-foreground: var(--mist);
   --popover: var(--ink);
   --popover-foreground: var(--mist);
-  --primary: var(--mist);
-  --primary-foreground: var(--ink);
+  --primary: var(--cta);
+  --primary-foreground: var(--cta-foreground);
   --secondary: var(--wash);
   --secondary-foreground: var(--mist);
   --muted: var(--wash);
   --muted-foreground: var(--mist-dim);
   --accent: var(--wash);
   --accent-foreground: var(--mist);
-  /* Errors stay monochrome: they always carry an icon and text. */
-  --destructive: var(--mist);
+  --destructive: var(--error);
   --border: var(--hairline);
   --input: color-mix(in srgb, var(--mist) 45%, transparent);
   --ring: var(--mist);
@@ -120,6 +135,7 @@
   --color-amber: var(--amber);
   --color-mist: var(--mist);
   --color-mist-dim: var(--mist-dim);
+  --color-brand-text: var(--brand-text);
   --color-brand-primary: var(--brand-primary);
   --color-brand-secondary: var(--brand-secondary);
   --color-brand-tertiary: var(--brand-tertiary);
@@ -205,8 +221,8 @@
     text-wrap: pretty;
   }
   ::selection {
-    background: var(--mist);
-    color: var(--ink);
+    background: var(--cta);
+    color: var(--cta-foreground);
   }
 }
 
@@ -227,7 +243,7 @@
     line-height: 1.4;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--mist);
+    color: var(--brand-text);
   }
   .deck-eyebrow-muted {
     color: var(--mist-dim);
@@ -286,12 +302,16 @@
     font-weight: 300;
     font-size: clamp(4rem, 8vw, 6rem);
     line-height: 1;
-    color: var(--mist);
+    color: var(--brand-text);
   }
 
-  /* Photos stay in the palette. */
-  .deck-photo {
-    filter: grayscale(1) contrast(1.05);
+  /* The logo's cyan-to-amber border. Reserved for the assessment card. */
+  .gn-frame {
+    border: 3px solid transparent;
+    border-radius: 18px;
+    background:
+      linear-gradient(var(--ink), var(--ink)) padding-box,
+      linear-gradient(90deg, var(--cyan), var(--amber)) border-box;
   }
 
   /* -------------------------------------------------------------------
