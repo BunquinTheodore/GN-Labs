@@ -4,7 +4,6 @@ import "./globals.css";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Splash } from "@/components/splash";
-import { GridGlow } from "@/components/grid-glow";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { ClickSoundProvider } from "@/components/ClickSoundProvider";
 import { cn } from "@/lib/utils";
@@ -64,7 +63,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ClickSoundProvider />
         <Splash />
         <SmoothScroll />
-        <GridGlow />
         <div className="gn-content-guard flex min-h-dvh flex-col">
           <a href="#main" className="gn-skip">Skip to content</a>
           <SiteNav />
