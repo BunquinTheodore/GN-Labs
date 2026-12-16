@@ -524,8 +524,9 @@
     header.sticky::after {
       content: "";
       position: absolute;
-      inset: auto 0 -2px;
-      height: 2px;
+      inset: auto 0 -3px;
+      height: 4px;
+      box-shadow: 0 1px 6px rgb(202 241 74 / 0.35);
       transform-origin: left;
       background: linear-gradient(90deg, #17c9e2, #caf14a, #f5dc2c);
       animation: gn-progress linear both;
