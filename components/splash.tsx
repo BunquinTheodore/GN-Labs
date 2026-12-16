@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import Image from "next/image";
 
 /**
  * Plays on every full page load, including a refresh. It lives in the root
@@ -19,17 +18,8 @@ export function Splash() {
 
   return (
     <div aria-hidden="true" className="gn-splash">
-      <Image
-        src="/brand/gn-labs-logo-mark.png"
-        alt=""
-        width={620}
-        height={456}
-        priority
-        className="gn-splash-logo"
-      />
-      <span className="gn-splash-track">
-        <span className="gn-splash-bar" />
-      </span>
+      <span className="gn-splash-title">GN Labs</span>
+      <span className="gn-splash-bar" />
     </div>
   );
 }
