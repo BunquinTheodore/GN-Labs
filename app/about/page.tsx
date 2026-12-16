@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { LeadMagnetCta } from "@/components/lead-magnet";
 import { Band, Box, BoxBody } from "@/components/deck/primitives";
 
 export const metadata: Metadata = {
@@ -60,10 +59,6 @@ export default function AboutPage() {
               <BoxBody>{value.body}</BoxBody>
             </Box>
           ))}
-        </div>
-
-        <div className="mt-5">
-          <LeadMagnetCta />
         </div>
       </Band>
     </>

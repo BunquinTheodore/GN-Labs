@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 const footerLinks = [
-  { href: "/assessment", label: "Free AI starting plan" },
   { href: "/takeover", label: "Offer" },
   { href: "/services", label: "Services" },
   { href: "/jobs", label: "Jobs" },
@@ -22,7 +21,7 @@ export function SiteFooter() {
             <Link
               key={link.href}
               href={link.href}
-              className="deck-eyebrow deck-eyebrow-muted underline-offset-8 transition-colors hover:text-mist hover:underline"
+              className="deck-eyebrow deck-eyebrow-muted gn-underline py-1 transition-colors hover:text-mist"
             >
               {link.label}
             </Link>
