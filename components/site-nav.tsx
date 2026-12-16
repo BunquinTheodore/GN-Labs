@@ -68,7 +68,7 @@ export function SiteNav() {
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center" aria-label="GN Labs, home">
           <Image
-            src="/brand/gn-labs-logo.png"
+            src="/brand/gn-labs-logo-mark.png"
             alt="GN Labs"
             width={618}
             height={455}

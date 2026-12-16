@@ -20,7 +20,7 @@ export function Splash() {
   return (
     <div aria-hidden="true" className="gn-splash">
       <Image
-        src="/brand/gn-labs-logo.png"
+        src="/brand/gn-labs-logo-mark.png"
         alt=""
         width={620}
         height={456}
