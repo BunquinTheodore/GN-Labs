@@ -79,8 +79,8 @@ export function TalentJoinForm() {
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="name">Name</Label>
-            <Input id="name" name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} />
-            {errors.name && <FieldError message={errors.name} />}
+            <Input id="name" name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} />
+            {errors.name && <FieldError id="name-error" message={errors.name} />}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="email">Email</Label>
@@ -89,9 +89,9 @@ export function TalentJoinForm() {
               name="email"
               type="email"
               autoComplete="email"
-              aria-invalid={Boolean(errors.email)}
+              aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined}
             />
-            {errors.email && <FieldError message={errors.email} />}
+            {errors.email && <FieldError id="email-error" message={errors.email} />}
           </div>
         </div>
 
@@ -101,9 +101,9 @@ export function TalentJoinForm() {
             id="role"
             name="role"
             placeholder="e.g. Backend engineer, automation consultant"
-            aria-invalid={Boolean(errors.role)}
+            aria-invalid={Boolean(errors.role)} aria-describedby={errors.role ? "role-error" : undefined}
           />
-          {errors.role && <FieldError message={errors.role} />}
+          {errors.role && <FieldError id="role-error" message={errors.role} />}
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -132,9 +132,9 @@ export function TalentJoinForm() {
   );
 }
 
-function FieldError({ message }: { message: string }) {
+function FieldError({ id, message }: { id: string; message: string }) {
   return (
-    <p className="flex items-center gap-1.5 text-sm text-destructive">
+    <p id={id} role="alert" className="flex items-center gap-1.5 text-sm text-destructive">
       <AlertCircle className="size-3.5" aria-hidden="true" />
       {message}
     </p>

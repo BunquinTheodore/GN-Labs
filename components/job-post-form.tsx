@@ -80,13 +80,13 @@ export function JobPostForm() {
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="title">Job title</Label>
-            <Input id="title" name="title" aria-invalid={Boolean(errors.title)} />
-            {errors.title && <FieldError message={errors.title} />}
+            <Input id="title" name="title" aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? "title-error" : undefined} />
+            {errors.title && <FieldError id="title-error" message={errors.title} />}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="company">Company</Label>
-            <Input id="company" name="company" aria-invalid={Boolean(errors.company)} />
-            {errors.company && <FieldError message={errors.company} />}
+            <Input id="company" name="company" aria-invalid={Boolean(errors.company)} aria-describedby={errors.company ? "company-error" : undefined} />
+            {errors.company && <FieldError id="company-error" message={errors.company} />}
           </div>
         </div>
 
@@ -96,9 +96,9 @@ export function JobPostForm() {
             id="contactEmail"
             name="contactEmail"
             type="email"
-            aria-invalid={Boolean(errors.contactEmail)}
+            aria-invalid={Boolean(errors.contactEmail)} aria-describedby={errors.contactEmail ? "contactEmail-error" : undefined}
           />
-          {errors.contactEmail && <FieldError message={errors.contactEmail} />}
+          {errors.contactEmail && <FieldError id="contactEmail-error" message={errors.contactEmail} />}
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
@@ -108,9 +108,9 @@ export function JobPostForm() {
               id="location"
               name="location"
               placeholder="Remote, or a city"
-              aria-invalid={Boolean(errors.location)}
+              aria-invalid={Boolean(errors.location)} aria-describedby={errors.location ? "location-error" : undefined}
             />
-            {errors.location && <FieldError message={errors.location} />}
+            {errors.location && <FieldError id="location-error" message={errors.location} />}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="employmentType">Employment type</Label>
@@ -118,9 +118,9 @@ export function JobPostForm() {
               id="employmentType"
               name="employmentType"
               placeholder="Full-time, contract, etc."
-              aria-invalid={Boolean(errors.employmentType)}
+              aria-invalid={Boolean(errors.employmentType)} aria-describedby={errors.employmentType ? "employmentType-error" : undefined}
             />
-            {errors.employmentType && <FieldError message={errors.employmentType} />}
+            {errors.employmentType && <FieldError id="employmentType-error" message={errors.employmentType} />}
           </div>
         </div>
 
@@ -130,10 +130,10 @@ export function JobPostForm() {
             id="description"
             name="description"
             rows={6}
-            aria-invalid={Boolean(errors.description)}
+            aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? "description-error" : undefined}
             placeholder="Responsibilities, requirements, and how to apply"
           />
-          {errors.description && <FieldError message={errors.description} />}
+          {errors.description && <FieldError id="description-error" message={errors.description} />}
         </div>
 
         <p className="text-sm text-mist-dim">
@@ -157,9 +157,9 @@ export function JobPostForm() {
   );
 }
 
-function FieldError({ message }: { message: string }) {
+function FieldError({ id, message }: { id: string; message: string }) {
   return (
-    <p className="flex items-center gap-1.5 text-sm text-destructive">
+    <p id={id} role="alert" className="flex items-center gap-1.5 text-sm text-destructive">
       <AlertCircle className="size-3.5" aria-hidden="true" />
       {message}
     </p>

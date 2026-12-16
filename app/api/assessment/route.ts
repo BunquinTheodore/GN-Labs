@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { parseLead, questions } from "@/lib/assessment";
+import { allowRequest } from "@/lib/rate-limit";
 import { adminDb } from "@/lib/firebase-admin";
 import { renderNotificationEmail, sendTeamNotification } from "@/lib/email";
 
 // Stores onboarding leads in the `labs_leads` Firestore collection and emails
 // the team inbox. `status` starts at "new" for the team to update as they
 // follow up.
-// shortcut: honeypot is the only bot protection, add rate limiting or BotID if spam arrives.
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -28,6 +28,14 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { success: false, message: "Check the highlighted answers.", errors: result.errors },
       { status: 400 },
+    );
+  }
+
+  // Counted only after validation, so fixing a typo does not use up attempts.
+  if (!allowRequest(request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown")) {
+    return NextResponse.json(
+      { success: false, message: "Too many attempts. Wait a few minutes, then try again." },
+      { status: 429 },
     );
   }
 
