@@ -66,7 +66,7 @@ export function SiteNav() {
   return (
     <header className="theme-dark sticky top-0 z-40 w-full border-b border-lime/25">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center" aria-label="GN Labs, home">
+        <Link href="/" className="flex shrink-0 items-center transition-[scale] duration-300 ease-out hover:scale-105 active:scale-95" aria-label="GN Labs, home">
           <Image
             src="/brand/gn-labs-logo-mark.png"
             alt="GN Labs"

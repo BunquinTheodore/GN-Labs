@@ -406,7 +406,7 @@
 
   /* Underline that draws from the left; stays drawn on the current page. */
   .gn-underline {
-    background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat;
+    background: linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat;
     transition:
       background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1),
       color 0.2s ease;
@@ -414,28 +414,36 @@
   .gn-underline:hover,
   .gn-underline:focus-visible,
   .gn-underline[aria-current="page"] {
-    background-size: 100% 1px;
+    background-size: 100% 2px;
   }
 
   /* Boxes warm up under the pointer without moving. */
   .deck-box {
     transition:
       border-color 0.25s ease,
+      background-color 0.25s ease,
       box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   }
   @media (hover: hover) {
     .deck-box:not(.deck-invert):hover {
       border-color: var(--brand-text);
+      background-color: color-mix(in srgb, #caf14a 7%, var(--ink));
       box-shadow:
         inset 0 0 0 1px var(--brand-text),
-        0 12px 28px -18px rgb(76 98 0 / 0.55);
+        0 16px 34px -16px color-mix(in srgb, var(--brand-text) 60%, transparent);
     }
+  }
+  .deck-numeral {
+    transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .deck-box-title {
+    transition: color 0.25s ease;
   }
   .deck-box > img {
     transition: scale 0.7s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .deck-box:hover > img {
-    scale: 1.035;
+    scale: 1.07;
   }
 
   [data-slot="input"],
@@ -466,6 +474,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    .deck-box:hover .deck-numeral {
+      translate: 0 -8px;
+    }
+    .deck-box:not(.deck-invert):hover .deck-box-title {
+      color: var(--brand-text);
+    }
+  }
   .gn-page {
     animation: gn-fade 0.35s ease backwards;
   }
@@ -486,16 +502,17 @@
 
   /* Cover of each page: elements arrive in reading order on load. */
   .gn-page > section:first-child > div > * {
-    animation: gn-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation: gn-rise 0.85s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--gn-i, 0) * 110ms + var(--gn-wait, 0s));
   }
-  .gn-page > section:first-child > div > :nth-child(2) { animation-delay: 70ms; }
-  .gn-page > section:first-child > div > :nth-child(3) { animation-delay: 140ms; }
-  .gn-page > section:first-child > div > :nth-child(4) { animation-delay: 210ms; }
-  .gn-page > section:first-child > div > :nth-child(n + 5) { animation-delay: 280ms; }
+  .gn-page > section:first-child > div > :nth-child(2) { --gn-i: 1; }
+  .gn-page > section:first-child > div > :nth-child(3) { --gn-i: 2; }
+  .gn-page > section:first-child > div > :nth-child(4) { --gn-i: 3; }
+  .gn-page > section:first-child > div > :nth-child(n + 5) { --gn-i: 4; }
   /* On a full load, wait for the splash curtain. Only the delay changes, so
      nothing replays when [data-loaded] lands. */
   html:not([data-loaded]) .gn-page > section:first-child > div > * {
-    animation-delay: 0.55s;
+    --gn-wait: 0.55s;
   }
 
   /* Everything below the cover reveals as it scrolls into view. Browsers
@@ -505,16 +522,16 @@
     footer > div > * {
       animation: gn-rise linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 55%;
+      animation-range: entry 0% entry 100%;
     }
     .gn-page > section:not(:first-child) .deck-box :is(.deck-eyebrow, .deck-title) {
       animation: none;
     }
     .gn-page > section:not(:first-child) .deck-box:nth-child(3n + 2) {
-      animation-range: entry 8% entry 68%;
+      animation-range: entry 12% entry 110%;
     }
     .gn-page > section:not(:first-child) .deck-box:nth-child(3n + 3) {
-      animation-range: entry 16% entry 80%;
+      animation-range: entry 24% entry 120%;
     }
     footer > div > * {
       animation-name: gn-fade;
@@ -538,13 +555,13 @@
     from { opacity: 0; }
   }
   @keyframes gn-rise {
-    from { opacity: 0; translate: 0 18px; }
+    from { opacity: 0; translate: 0 44px; }
   }
   @keyframes gn-menu-in {
     from { opacity: 0; translate: 0 -6px; }
   }
   @keyframes gn-step-in {
-    from { opacity: 0; translate: 14px 0; }
+    from { opacity: 0; translate: 32px 0; }
   }
   @keyframes gn-progress {
     from { transform: scaleX(0); }
