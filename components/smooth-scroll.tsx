@@ -50,9 +50,29 @@ export function SmoothScroll() {
     };
   }, []);
 
-  // Lenis keeps its own scroll target; sync it, or it glides back to where the last page was.
+  // A clicked page opens at its top. Back/forward keeps the restored position.
+  const popped = useRef(false);
+  const firstLoad = useRef(true);
   useEffect(() => {
-    lenis.current?.scrollTo(window.scrollY, { immediate: true, force: true });
+    const onPop = () => (popped.current = true);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  useEffect(() => {
+    const keep = firstLoad.current || popped.current;
+    firstLoad.current = false;
+    popped.current = false;
+    // stop() cancels in-flight momentum; scrollTo alone returns early when its target already matches.
+    lenis.current?.stop();
+    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (!keep && target) target.scrollIntoView();
+    // Also resets Lenis's own scroll target, or leftover momentum drags the new page down.
+    const top = keep || target ? window.scrollY : 0;
+    if (!keep && !target) window.scrollTo(0, 0);
+    lenis.current?.resize();
+    lenis.current?.start();
+    lenis.current?.scrollTo(top, { immediate: true, force: true });
   }, [pathname]);
 
   return null;

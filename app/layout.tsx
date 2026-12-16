@@ -57,13 +57,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("h-full", "antialiased", josefin.variable, josefinRegular.variable, manrope.variable, "font-sans")}
+      className={cn("antialiased", josefin.variable, josefinRegular.variable, manrope.variable, "font-sans")}
     >
-      <body className="min-h-full bg-ink text-mist">
+      <body className="min-h-dvh bg-ink text-mist">
         <ClickSoundProvider />
         <Splash />
         <SmoothScroll />
-        <div className="gn-content-guard flex min-h-full flex-col">
+        <div className="gn-content-guard flex min-h-dvh flex-col">
           <a href="#main" className="gn-skip">Skip to content</a>
           <SiteNav />
           <main id="main" className="flex-1">{children}</main>

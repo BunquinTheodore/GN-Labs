@@ -13,7 +13,7 @@ export function Splash() {
     // Ends the cover's wait-for-the-curtain delay, so later pages animate in at once.
     const t = setTimeout(() => {
       document.documentElement.dataset.loaded = "";
-    }, 2500);
+    }, 1500);
     return () => clearTimeout(t);
   }, []);
 

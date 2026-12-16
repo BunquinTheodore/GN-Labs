@@ -329,12 +329,12 @@
     justify-content: center;
     gap: 1.75rem;
     background: #050605;
-    animation: gn-splash-out 0.55s cubic-bezier(0.76, 0, 0.24, 1) 1.15s forwards;
+    animation: gn-splash-out 0.3s cubic-bezier(0.76, 0, 0.24, 1) 0.5s forwards;
   }
   .gn-splash-logo {
     width: clamp(9rem, 26vw, 13rem);
     height: auto;
-    animation: gn-splash-logo 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: gn-splash-logo 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   .gn-splash-track {
     width: clamp(9rem, 26vw, 13rem);
@@ -347,13 +347,13 @@
     height: 100%;
     transform-origin: left;
     background: linear-gradient(90deg, #17c9e2, #caf14a, #f5dc2c);
-    animation: gn-splash-bar 1.05s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both;
+    animation: gn-splash-bar 0.5s cubic-bezier(0.65, 0, 0.35, 1) both;
   }
 
   /* Keeps the page out of the tab order while the splash covers it. */
   .gn-content-guard {
     visibility: hidden;
-    animation: gn-content-reveal 1ms linear 1.25s forwards;
+    animation: gn-content-reveal 1ms linear 0.55s forwards;
   }
 
   @keyframes gn-content-reveal {
@@ -495,7 +495,7 @@
   /* On a full load, wait for the splash curtain. Only the delay changes, so
      nothing replays when [data-loaded] lands. */
   html:not([data-loaded]) .gn-page > section:first-child > div > * {
-    animation-delay: 1.2s;
+    animation-delay: 0.55s;
   }
 
   /* Everything below the cover reveals as it scrolls into view. Browsers
@@ -585,4 +585,67 @@ h1.heading-plain,
 h2.heading-plain {
   font-family: var(--font-sans);
   text-transform: none;
+}
+
+/* ---------------------------------------------------------------------
+   Page covers fill the window below the 65px header, so the next band
+   only appears on scroll. The two tall covers (home, offer) also scale
+   their type and spacing with the window height so they fit inside it.
+--------------------------------------------------------------------- */
+.gn-page > section:first-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - 65px);
+  min-height: calc(100svh - 65px);
+}
+.gn-page > section:first-child > div {
+  width: 100%;
+}
+
+.gn-page > section:first-child:has(#home-title, #takeover-hero-title) {
+  > div {
+    padding-block: min(6rem, 3.5svh);
+  }
+  .deck-title {
+    margin-top: min(7rem, 3.5svh);
+    font-size: min(clamp(2.1rem, 6.6vw, 5.25rem), 9.5svh);
+  }
+  .deck-intro {
+    margin-top: min(2rem, 2.5svh);
+    font-size: min(clamp(1rem, 1.6vw, 1.25rem), max(0.875rem, 2.7svh));
+    line-height: 1.5;
+  }
+  .deck-intro + .deck-eyebrow {
+    margin-top: min(1.5rem, 2svh);
+  }
+  .deck-intro ~ div:has(> a) {
+    margin-top: min(2.5rem, 3svh);
+  }
+  .deck-intro ~ div.grid {
+    margin-top: min(4rem, 3svh);
+    gap: min(1.25rem, 2svh);
+
+    .deck-box {
+      min-height: 0;
+      padding: min(2.25rem, 2svh) 0.5rem;
+      gap: 0;
+    }
+    .deck-figure {
+      font-size: min(4.5rem, 7svh, 11vw);
+    }
+    .deck-eyebrow {
+      margin-top: min(0.75rem, 1svh);
+    }
+  }
+}
+@media (max-width: 639px) {
+  .gn-page > section:first-child:has(#home-title, #takeover-hero-title) {
+    a[data-slot], div:has(> a) > a {
+      height: 2.75rem;
+    }
+    div:has(> a) {
+      gap: 0.5rem;
+    }
+  }
 }
