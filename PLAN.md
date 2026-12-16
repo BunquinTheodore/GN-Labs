@@ -339,7 +339,10 @@ white, and the logo's cyan-to-amber border is used only on the assessment card.
 
 - Lead magnet: a free "AI starting plan", requested through a 5-question
   assessment (`components/assessment-form.tsx`, questions and validation in
-  `lib/assessment.ts`) on `/` and `/assessment`.
+  `lib/assessment.ts`) on `/assessment` only.
 - Leads are stored in Firestore `labs_leads` by `POST /api/assessment` and
   announced to the team inbox. The plan itself is written and sent by hand.
-- `npm test` runs the validation tests.
+- `npm test` runs the validation and rate-limit tests.
+- Motion is CSS in `app/globals.css` (scroll reveals use `animation-timeline`),
+  smooth scrolling is Lenis (`components/smooth-scroll.tsx`), and the loading
+  screen (`components/splash.tsx`) plays on full loads only.

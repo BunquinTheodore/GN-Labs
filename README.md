@@ -55,7 +55,7 @@ job listings.
     routes surface that honestly (`success: false`) rather than faking
     success.
   - `POST /api/assessment` validates the onboarding answers from
-    `/assessment` (also embedded on `/`), writes a `labs_leads` document
+    `/assessment`, writes a `labs_leads` document
     (email, answers, consent, marketing opt-in, `status: "new"`) and emails
     the team inbox. Leads are read in the Firebase console. The "free AI
     starting plan" promised to the visitor is written and emailed by the
