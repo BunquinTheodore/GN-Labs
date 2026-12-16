@@ -329,3 +329,17 @@ white only, base the design on the pictures we have" (the proposal deck).
   `lib/takeover-content.ts`), also linked as "Offer" in the nav and teased
   on the homepage.
 
+
+## 2026-12-17: brand colours and lead capture
+
+Supersedes "black and white only" above. The deck layout and type stay;
+colour comes from the logo (lime `#caf14a`, cyan `#17c9e2`, amber `#f5dc2c`).
+Lime is the CTA and highlight colour, a darkened lime is the accent text on
+white, and the logo's cyan-to-amber border is used only on the assessment card.
+
+- Lead magnet: a free "AI starting plan", requested through a 5-question
+  assessment (`components/assessment-form.tsx`, questions and validation in
+  `lib/assessment.ts`) on `/` and `/assessment`.
+- Leads are stored in Firestore `labs_leads` by `POST /api/assessment` and
+  announced to the team inbox. The plan itself is written and sent by hand.
+- `npm test` runs the validation tests.
