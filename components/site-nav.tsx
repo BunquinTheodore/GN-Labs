@@ -12,6 +12,7 @@ const links = [
   { href: "/services", label: "Services" },
   { href: "/jobs", label: "Jobs" },
   { href: "/about", label: "About" },
+  { href: "/consultation", label: "Contact" },
 ];
 
 export function SiteNav() {
@@ -60,11 +61,11 @@ export function SiteNav() {
   }, []);
 
   return (
-    <header className="theme-dark sticky top-0 z-40 w-full border-b border-mist">
+    <header className="theme-dark sticky top-0 z-40 w-full border-b border-lime">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2" aria-label="GN Labs, home">
           <Image
-            src="/brand/gn-labs-logo-mono.png"
+            src="/brand/gn-labs-logo.png"
             alt="GN Labs"
             width={618}
             height={455}
@@ -86,8 +87,8 @@ export function SiteNav() {
         </div>
 
         <div className="flex items-center gap-2">
-          <ButtonLink href="/consultation" size="sm" className="hidden sm:inline-flex">
-            Book a Consultation
+          <ButtonLink href="/assessment" size="sm" className="hidden sm:inline-flex">
+            Get my free plan
           </ButtonLink>
 
           <Button
@@ -128,12 +129,12 @@ export function SiteNav() {
               </Link>
             ))}
             <ButtonLink
-              href="/consultation"
+              href="/assessment"
               onClick={() => setOpen(false)}
               size="sm"
               className="mt-2 justify-center sm:hidden"
             >
-              Book a Consultation
+              Get my free plan
             </ButtonLink>
           </div>
         </div>

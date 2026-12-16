@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 const footerLinks = [
+  { href: "/assessment", label: "Free AI starting plan" },
   { href: "/takeover", label: "Offer" },
   { href: "/services", label: "Services" },
   { href: "/jobs", label: "Jobs" },
@@ -14,7 +15,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="theme-dark border-t border-mist">
+    <footer className="theme-dark border-t border-lime">
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-14 sm:px-6">
         <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-3">
           {footerLinks.map((link) => (

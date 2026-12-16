@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { LeadMagnetCta } from "@/components/lead-magnet";
 import { Band, Box, BoxBody } from "@/components/deck/primitives";
 
 export const metadata: Metadata = {
@@ -38,7 +39,7 @@ export default function AboutPage() {
               alt="The GN Labs team gathered around a glowing gn Ventures sign"
               fill
               sizes="(min-width: 768px) 50vw, 100vw"
-              className="deck-photo object-cover"
+              className="object-cover"
             />
           </div>
           <Box as="div" align="left" className="gap-5">
@@ -59,6 +60,10 @@ export default function AboutPage() {
               <BoxBody>{value.body}</BoxBody>
             </Box>
           ))}
+        </div>
+
+        <div className="mt-5">
+          <LeadMagnetCta />
         </div>
       </Band>
     </>
