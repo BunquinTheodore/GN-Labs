@@ -315,55 +315,238 @@
   }
 
   /* -------------------------------------------------------------------
-     Intro splash: fullscreen black overlay with the wordmark, shown on
-     every fresh document load (SSR'd, pure CSS). Holds 1s then fades.
+     Intro splash: the logo wipes in from its cyan side to its amber side,
+     a bar fills with the same colours, then the curtain lifts. Pure CSS,
+     once per tab session (see components/splash.tsx).
   ------------------------------------------------------------------- */
   .gn-splash {
     position: fixed;
     inset: 0;
     z-index: 999;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: #000;
-    animation: gn-splash-out 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    animation-delay: 1s;
+    gap: 1.75rem;
+    background: #050605;
+    animation: gn-splash-out 0.55s cubic-bezier(0.76, 0, 0.24, 1) 1.15s forwards;
+  }
+  .gn-splash-logo {
+    width: clamp(9rem, 26vw, 13rem);
+    height: auto;
+    animation: gn-splash-logo 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .gn-splash-track {
+    width: clamp(9rem, 26vw, 13rem);
+    height: 2px;
+    overflow: hidden;
+    background: rgb(255 255 255 / 0.12);
+  }
+  .gn-splash-bar {
+    display: block;
+    height: 100%;
+    transform-origin: left;
+    background: linear-gradient(90deg, #17c9e2, #caf14a, #f5dc2c);
+    animation: gn-splash-bar 1.05s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both;
   }
 
   /* Keeps the page out of the tab order while the splash covers it. */
   .gn-content-guard {
     visibility: hidden;
-    animation: gn-content-reveal 1ms linear forwards;
-    animation-delay: 1.7s;
+    animation: gn-content-reveal 1ms linear 1.25s forwards;
   }
 
   @keyframes gn-content-reveal {
-    from {
-      visibility: hidden;
-    }
     to {
       visibility: visible;
     }
   }
-
-  .gn-splash-title {
-    font-family: var(--font-title);
-    font-weight: 300;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: clamp(2.25rem, 7vw, 4.25rem);
-    color: #fff;
-  }
-
-  @keyframes gn-splash-out {
-    0% {
-      opacity: 1;
+  @keyframes gn-splash-logo {
+    from {
+      clip-path: inset(0 100% 0 0);
+      scale: 0.94;
     }
-    100% {
-      opacity: 0;
+    to {
+      clip-path: inset(0 0 0 0);
+      scale: 1;
+    }
+  }
+  @keyframes gn-splash-bar {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes gn-splash-out {
+    to {
+      clip-path: inset(0 0 100% 0);
       visibility: hidden;
       pointer-events: none;
     }
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Motion and micro-interactions. Everything that moves sits inside
+   no-preference, and every element is fully visible without it.
+--------------------------------------------------------------------- */
+@layer components {
+  .gn-skip {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 50;
+    padding: 0.625rem 1rem;
+    background: #caf14a;
+    color: #050605;
+    font-weight: 700;
+  }
+  .gn-skip:focus {
+    top: 0.625rem;
+  }
+
+  /* Underline that draws from the left; stays drawn on the current page. */
+  .gn-underline {
+    background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat;
+    transition:
+      background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.2s ease;
+  }
+  .gn-underline:hover,
+  .gn-underline:focus-visible,
+  .gn-underline[aria-current="page"] {
+    background-size: 100% 1px;
+  }
+
+  /* Boxes warm up under the pointer without moving. */
+  .deck-box {
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @media (hover: hover) {
+    .deck-box:not(.deck-invert):hover {
+      border-color: var(--brand-text);
+      box-shadow:
+        inset 0 0 0 1px var(--brand-text),
+        0 12px 28px -18px rgb(76 98 0 / 0.55);
+    }
+  }
+  .deck-box > img {
+    transition: scale 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .deck-box:hover > img {
+    scale: 1.035;
+  }
+
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="select-trigger"] {
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.25s ease,
+      background-color 0.2s ease;
+  }
+  [data-slot="input"]:hover,
+  [data-slot="textarea"]:hover,
+  [data-slot="select-trigger"]:hover {
+    border-color: var(--mist);
+  }
+  input,
+  textarea {
+    caret-color: var(--brand-text);
+  }
+  [data-slot="badge"] {
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+  [data-slot="badge"]:hover {
+    border-color: var(--brand-text);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gn-page {
+    animation: gn-fade 0.35s ease backwards;
+  }
+  .gn-menu {
+    animation: gn-menu-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .gn-step {
+    animation: gn-step-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  main [role="alert"],
+  main .text-destructive {
+    animation: gn-menu-in 0.25s ease backwards;
+  }
+  main form ~ *,
+  main [role="status"] {
+    animation: gn-step-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  /* Cover of each page: elements arrive in reading order on load. */
+  .gn-page > section:first-child > div > * {
+    animation: gn-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .gn-page > section:first-child > div > :nth-child(2) { animation-delay: 70ms; }
+  .gn-page > section:first-child > div > :nth-child(3) { animation-delay: 140ms; }
+  .gn-page > section:first-child > div > :nth-child(4) { animation-delay: 210ms; }
+  .gn-page > section:first-child > div > :nth-child(n + 5) { animation-delay: 280ms; }
+  /* On a full load, wait for the splash curtain. Only the delay changes, so
+     nothing replays when [data-loaded] lands. */
+  html:not([data-loaded]) .gn-page > section:first-child > div > * {
+    animation-delay: 1.2s;
+  }
+
+  /* Everything below the cover reveals as it scrolls into view. Browsers
+     without scroll-driven animations simply show it. */
+  @supports (animation-timeline: view()) {
+    .gn-page > section:not(:first-child) :is(.deck-eyebrow, .deck-title, .deck-intro, .deck-box:not(:has(form))),
+    footer > div > * {
+      animation: gn-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    .gn-page > section:not(:first-child) .deck-box :is(.deck-eyebrow, .deck-title) {
+      animation: none;
+    }
+    .gn-page > section:not(:first-child) .deck-box:nth-child(3n + 2) {
+      animation-range: entry 8% entry 68%;
+    }
+    .gn-page > section:not(:first-child) .deck-box:nth-child(3n + 3) {
+      animation-range: entry 16% entry 80%;
+    }
+    footer > div > * {
+      animation-name: gn-fade;
+      animation-range: entry 0% entry 30%;
+    }
+
+    header.sticky::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -2px;
+      height: 2px;
+      transform-origin: left;
+      background: linear-gradient(90deg, #17c9e2, #caf14a, #f5dc2c);
+      animation: gn-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @keyframes gn-fade {
+    from { opacity: 0; }
+  }
+  @keyframes gn-rise {
+    from { opacity: 0; translate: 0 18px; }
+  }
+  @keyframes gn-menu-in {
+    from { opacity: 0; translate: 0 -6px; }
+  }
+  @keyframes gn-step-in {
+    from { opacity: 0; translate: 14px 0; }
+  }
+  @keyframes gn-progress {
+    from { transform: scaleX(0); }
   }
 }
 
@@ -378,6 +561,7 @@
     scroll-behavior: auto !important;
   }
   .gn-splash,
+  .gn-splash-bar,
   .gn-content-guard {
     animation-delay: 0.15s !important;
   }

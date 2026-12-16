@@ -3,6 +3,8 @@ import { Josefin_Sans, Manrope } from "next/font/google";
 import "./globals.css";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
+import { Splash } from "@/components/splash";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { ClickSoundProvider } from "@/components/ClickSoundProvider";
 import { cn } from "@/lib/utils";
 
@@ -54,16 +56,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={cn("h-full", "antialiased", josefin.variable, josefinRegular.variable, manrope.variable, "font-sans")}
     >
       <body className="min-h-full bg-ink text-mist">
         <ClickSoundProvider />
-        <div aria-hidden="true" className="gn-splash">
-          <span className="gn-splash-title">GN Labs</span>
-        </div>
+        <Splash />
+        <SmoothScroll />
         <div className="gn-content-guard flex min-h-full flex-col">
+          <a href="#main" className="gn-skip">Skip to content</a>
           <SiteNav />
-          <main className="flex-1">{children}</main>
+          <main id="main" className="flex-1">{children}</main>
           <SiteFooter />
         </div>
       </body>

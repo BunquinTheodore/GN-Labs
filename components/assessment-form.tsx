@@ -135,7 +135,14 @@ export function AssessmentForm() {
       </div>
       <div aria-hidden="true" className="mt-3 flex gap-1">
         {Array.from({ length: TOTAL }, (_, i) => (
-          <span key={i} className={cn("h-1 flex-1", i <= step ? "bg-lime" : "bg-mist/15")} />
+          <span key={i} className="h-1 flex-1 overflow-hidden bg-mist/15">
+            <span
+              className={cn(
+                "block h-full origin-left bg-lime transition-transform duration-500 ease-out",
+                i <= step ? "scale-x-100" : "scale-x-0",
+              )}
+            />
+          </span>
         ))}
       </div>
 
@@ -148,7 +155,7 @@ export function AssessmentForm() {
         {title}
       </h2>
 
-      <div className="mt-5">
+      <div key={step} className="gn-step mt-5">
         {question && (
           <QuestionField
             question={question}
@@ -336,7 +343,7 @@ function QuestionField({
         {question.options.map((option) => (
           <label
             key={option}
-            className="flex min-h-11 cursor-pointer items-center gap-3 border border-border px-4 py-2 text-sm transition-colors hover:border-lime has-checked:border-lime has-checked:bg-lime/10"
+            className="flex min-h-11 cursor-pointer items-center gap-3 border border-border px-4 py-2 text-sm transition-[border-color,background-color,scale] duration-200 hover:border-lime hover:bg-lime/5 active:scale-[0.99] has-checked:border-lime has-checked:bg-lime/10"
           >
             <input
               type={multi ? "checkbox" : "radio"}
