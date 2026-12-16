@@ -440,7 +440,80 @@
     transition: color 0.25s ease;
   }
   .deck-box > img {
-    transition: scale 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    transition:
+      scale 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.5s ease;
+  }
+  /* Photos rest in black and white and take their colour on hover. */
+  @media (hover: hover) {
+    .deck-box > img {
+      filter: grayscale(1);
+    }
+    .deck-box:hover > img {
+      filter: none;
+    }
+  }
+
+  /* Drafting marks: four corner brackets close in on the hovered box. */
+  .deck-box:not(:has(form))::after {
+    --b: linear-gradient(var(--brand-text) 0 0);
+    content: "";
+    position: absolute;
+    inset: -7px;
+    pointer-events: none;
+    opacity: 0;
+    scale: 1.035;
+    background:
+      var(--b) 0 0 / 16px 2px, var(--b) 0 0 / 2px 16px,
+      var(--b) 100% 0 / 16px 2px, var(--b) 100% 0 / 2px 16px,
+      var(--b) 0 100% / 16px 2px, var(--b) 0 100% / 2px 16px,
+      var(--b) 100% 100% / 16px 2px, var(--b) 100% 100% / 2px 16px;
+    background-repeat: no-repeat;
+    transition:
+      opacity 0.25s ease,
+      scale 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @media (hover: hover) {
+    .deck-box:hover::after {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  /* Blueprint grid behind each page cover, fading out from the middle. */
+  .gn-page > section:first-child {
+    position: relative;
+    isolation: isolate;
+  }
+  .gn-page > section:first-child::before {
+    --g: color-mix(in srgb, var(--brand-text) 9%, transparent);
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--g) 1px, transparent 1px) center / 72px 72px,
+      linear-gradient(90deg, var(--g) 1px, transparent 1px) center / 72px 72px;
+    mask-image: radial-gradient(ellipse at center, #000 15%, transparent 75%);
+  }
+
+  /* Oversized sign-off across the bottom of every page. */
+  .gn-wordmark {
+    font-family: var(--font-title);
+    font-weight: 300;
+    font-size: min(17vw, 12.75rem);
+    line-height: 0.8;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: center;
+    white-space: nowrap;
+    user-select: none;
+    color: color-mix(in srgb, var(--mist) 14%, transparent);
+    transition: color 0.5s ease;
+  }
+  .gn-wordmark:hover {
+    color: var(--brand-text);
   }
   .deck-box:hover > img {
     scale: 1.07;

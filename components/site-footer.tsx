@@ -33,6 +33,9 @@ export function SiteFooter() {
             © {year} / Part of GN Ventures
           </p>
         </div>
+        <p className="gn-wordmark" aria-hidden="true">
+          GN Labs
+        </p>
       </div>
     </footer>
   );
