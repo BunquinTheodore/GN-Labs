@@ -230,3 +230,14 @@ No custom port is configured anywhere in the repo (no `.env`, no
 confirms `npm run dev` / `next start` were checked against `/`,
 `/services`, `/consultation`, `/jobs`, `/jobs/post`, and `/jobs/join`,
 all returning HTTP 200, consistent with the default port.
+
+## Changelog
+
+### 2026-12-17: Colour rebrand and lead capture ([PR #1](https://github.com/BunquinTheodore/GN-Labs/pull/1))
+
+- Logo colours (lime, cyan, amber) and full-colour photos restored, approved by the owner. This supersedes the black and white only design from 2026-11-08.
+- New `/assessment` page ("Get my free plan"). Leads are saved to Firestore `labs_leads` and announced to the team inbox.
+- Added animations, Lenis smooth scroll and a new loading screen.
+- Open: nothing sends the promised "AI starting plan" automatically. The team needs to write and email it to each lead.
+- Open: if the team notification email fails, the visitor still sees success. Check `labs_leads` for leads that never reached the inbox.
+- Open: `components/smooth-scroll.tsx` compares only the pathname on same-page links, so a future link that changes only the query string would not navigate. No current link is affected.
