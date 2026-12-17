@@ -655,6 +655,11 @@ h2.heading-plain {
     }
   }
 }
+/* Home hero: a shorter two-line headline, so the type runs smaller than the takeover cover. */
+.gn-page > section:first-child:has(#home-title) #home-title.deck-title {
+  margin-top: min(4rem, 3.5svh);
+  font-size: min(clamp(2rem, 4.6vw, 3.75rem), 8svh);
+}
 @media (max-width: 639px) {
   .gn-page > section:first-child:has(#home-title, #takeover-hero-title) {
     a[data-slot], div:has(> a) > a {
