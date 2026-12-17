@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/deck/primitives";
 
@@ -103,59 +102,65 @@ export function SiteNav() {
             type="button"
             variant="outline"
             size="icon"
-            className="size-11 lg:hidden"
+            className="gn-burger-btn size-11 lg:hidden"
             aria-expanded={open}
             aria-controls={menuId}
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((prev) => !prev)}
           >
-            {open ? (
-              <X className="size-5" aria-hidden="true" />
-            ) : (
-              <Menu className="size-5" aria-hidden="true" />
-            )}
+            <span aria-hidden="true" className="gn-burger">
+              <span />
+              <span />
+              <span />
+            </span>
           </Button>
         </div>
       </nav>
 
-      {open && (
-        <div
-          id={menuId}
-          ref={panelRef}
-          className="gn-menu border-t border-glass-border px-4 pb-4 sm:px-6 lg:hidden"
-        >
-          <div className="flex flex-col gap-1 pt-2">
-            {links.map((link) => (
+      {/* Always mounted so it can fold shut; `inert` keeps closed links out of tab order. */}
+      <div
+        id={menuId}
+        ref={panelRef}
+        data-open={open}
+        inert={!open}
+        className={`gn-sheet lg:hidden ${open ? "border-t border-glass-border" : ""}`}
+      >
+        <div className="px-4 sm:px-6">
+          <div className="flex flex-col gap-1 pb-4 pt-2">
+            {links.map((link, i) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
                 aria-current={current(link.href)}
-                className="aria-[current=page]:text-brand-text px-3 py-3 text-[0.75rem] font-bold tracking-[0.16em] text-mist-dim uppercase transition-colors hover:bg-glass-strong hover:text-mist"
+                style={{ "--i": i } as React.CSSProperties}
+                className="gn-sheet-item aria-[current=page]:text-brand-text px-3 py-3 text-[0.75rem] font-bold tracking-[0.16em] text-mist-dim uppercase transition-colors hover:bg-glass-strong hover:text-mist"
               >
                 {link.label}
               </Link>
             ))}
-            <ButtonLink
-              href="/assessment"
-              onClick={() => setOpen(false)}
-              size="sm"
-              className="mt-2 justify-center sm:hidden"
-            >
-              Get my free plan
-            </ButtonLink>
-            <ButtonLink
-              href="/consultation"
-              variant="outline"
-              onClick={() => setOpen(false)}
-              size="sm"
-              className="mt-2 h-11 justify-center"
-            >
-              Book a Consultation
-            </ButtonLink>
+            <div className="gn-sheet-item mt-2 flex flex-col gap-2" style={{ "--i": links.length } as React.CSSProperties}>
+              <ButtonLink
+                href="/assessment"
+                onClick={() => setOpen(false)}
+                size="sm"
+                className="justify-center sm:hidden"
+              >
+                Get my free plan
+              </ButtonLink>
+              <ButtonLink
+                href="/consultation"
+                variant="outline"
+                onClick={() => setOpen(false)}
+                size="sm"
+                className="h-11 justify-center"
+              >
+                Book a Consultation
+              </ButtonLink>
+            </div>
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }
