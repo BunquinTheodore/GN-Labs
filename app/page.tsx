@@ -40,9 +40,12 @@ export default function HomePage() {
           </p>
 
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/consultation">
-              Book a Consultation
+            <ButtonLink href="/assessment">
+              Get my free plan
               <ArrowRight aria-hidden="true" />
+            </ButtonLink>
+            <ButtonLink href="/consultation" variant="outline">
+              Book a Consultation
             </ButtonLink>
             <ButtonLink href="/services" variant="outline">
               See services
@@ -79,7 +82,7 @@ export default function HomePage() {
               alt="The GN Labs team gathered around a glowing gn Ventures sign"
               fill
               sizes="(min-width: 768px) 40vw, 100vw"
-              className="deck-photo object-cover"
+              className="object-cover"
             />
           </div>
           <Box align="left" as="div">

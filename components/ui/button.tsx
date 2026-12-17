@@ -3,19 +3,19 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-none border border-transparent font-ui text-[0.75rem] font-bold tracking-[0.14em] whitespace-nowrap uppercase transition-colors outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-mist active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-none border border-transparent font-ui text-[0.75rem] font-bold tracking-[0.14em] whitespace-nowrap uppercase cursor-pointer transition-[color,background-color,border-color,box-shadow,scale,opacity] hover:shadow-[0_8px_22px_-8px_color-mix(in_srgb,var(--brand-text)_70%,transparent)] duration-200 ease-out outline-none select-none [&_svg]:transition-transform [&_svg]:duration-300 [&_svg]:ease-out hover:[&_svg.lucide-arrow-right]:translate-x-1.5 hover:[&_svg.lucide-arrow-left]:-translate-x-1.5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-mist active:not-aria-[haspopup]:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        // Solid foreground block (white on black, black on white). Hover
-        // inverts it to an outline, the same way the deck inverts boxes.
-        default: "border-mist bg-mist text-ink hover:bg-transparent hover:text-mist",
+        // Solid logo lime (black inside a lime .deck-invert box). Hover
+        // turns it into an outline, the same way the deck inverts boxes.
+        default: "border-primary bg-primary text-primary-foreground hover:border-mist hover:bg-transparent hover:text-mist",
         outline:
           "border-mist bg-transparent text-mist hover:bg-mist hover:text-ink aria-expanded:bg-mist aria-expanded:text-ink",
         secondary:
           "border-glass-border bg-glass-strong text-mist hover:border-mist aria-expanded:border-mist",
         ghost: "text-mist hover:bg-glass-strong aria-expanded:bg-glass-strong",
-        destructive: "border-mist bg-transparent text-mist hover:bg-mist hover:text-ink",
+        destructive: "border-destructive bg-transparent text-destructive hover:bg-destructive hover:text-ink",
         link: "text-mist underline underline-offset-4 hover:no-underline",
       },
       size: {

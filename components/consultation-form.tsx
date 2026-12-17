@@ -97,8 +97,8 @@ export function ConsultationForm() {
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="name">Name</Label>
-            <Input id="name" name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} />
-            {errors.name && <FieldError message={errors.name} />}
+            <Input id="name" name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} />
+            {errors.name && <FieldError id="name-error" message={errors.name} />}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="company">Company</Label>
@@ -106,9 +106,9 @@ export function ConsultationForm() {
               id="company"
               name="company"
               autoComplete="organization"
-              aria-invalid={Boolean(errors.company)}
+              aria-invalid={Boolean(errors.company)} aria-describedby={errors.company ? "company-error" : undefined}
             />
-            {errors.company && <FieldError message={errors.company} />}
+            {errors.company && <FieldError id="company-error" message={errors.company} />}
           </div>
         </div>
 
@@ -119,9 +119,9 @@ export function ConsultationForm() {
             name="email"
             type="email"
             autoComplete="email"
-            aria-invalid={Boolean(errors.email)}
+            aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined}
           />
-          {errors.email && <FieldError message={errors.email} />}
+          {errors.email && <FieldError id="email-error" message={errors.email} />}
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -132,10 +132,10 @@ export function ConsultationForm() {
             id="automationGoal"
             name="automationGoal"
             rows={5}
-            aria-invalid={Boolean(errors.automationGoal)}
+            aria-invalid={Boolean(errors.automationGoal)} aria-describedby={errors.automationGoal ? "automationGoal-error" : undefined}
             placeholder="e.g. Route inbound support emails to the right team and draft a first response"
           />
-          {errors.automationGoal && <FieldError message={errors.automationGoal} />}
+          {errors.automationGoal && <FieldError id="automationGoal-error" message={errors.automationGoal} />}
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
@@ -180,9 +180,9 @@ export function ConsultationForm() {
   );
 }
 
-function FieldError({ message }: { message: string }) {
+function FieldError({ id, message }: { id: string; message: string }) {
   return (
-    <p className="flex items-center gap-1.5 text-sm text-destructive">
+    <p id={id} role="alert" className="flex items-center gap-1.5 text-sm text-destructive">
       <AlertCircle className="size-3.5" aria-hidden="true" />
       {message}
     </p>

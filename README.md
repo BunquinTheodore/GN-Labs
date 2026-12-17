@@ -17,8 +17,8 @@ job listings.
 - **Framework:** Next.js 16.3.5 (App Router, TypeScript, Turbopack dev
   server) on React 19.2.8 / react-dom 19.2.8.
 - **Styling:** Tailwind CSS v4 via `@tailwindcss/postcss`, with design
-  tokens defined using `@theme inline` in `app/globals.css`. Black and
-  white only, styled after the GN Labs proposal deck: scoped
+  tokens defined using `@theme inline` in `app/globals.css`. Logo colours
+  (lime, cyan, amber) on the layout of the GN Labs proposal deck: scoped
   `.theme-dark` / `.theme-light` bands and the deck classes (`.deck-box`,
   `.deck-title`, `.deck-eyebrow`...). See PLAN.md, "2026-11-08".
 - **Component system:** shadcn/ui (`base-nova` style preset per
@@ -54,6 +54,12 @@ job listings.
     throws (bad/missing credentials, Firestore unreachable, etc.), the
     routes surface that honestly (`success: false`) rather than faking
     success.
+  - `POST /api/assessment` validates the onboarding answers from
+    `/assessment`, writes a `labs_leads` document
+    (email, answers, consent, marketing opt-in, `status: "new"`) and emails
+    the team inbox. Leads are read in the Firebase console. The "free AI
+    starting plan" promised to the visitor is written and emailed by the
+    team by hand; nothing sends it automatically.
   - There is no authentication/accounts system, and no admin UI yet for
     moving a `labs_job_requests` entry into `labs_jobs` or reviewing
     `labs_talent` signups — see "What's missing" below.
