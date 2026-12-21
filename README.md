@@ -14,7 +14,7 @@ job listings.
 
 ## 2. Stack
 
-- **Framework:** Next.js 16.3.5 (App Router, TypeScript, Turbopack dev
+- **Framework:** Next.js 16.5.3 (App Router, TypeScript, Turbopack dev
   server) on React 19.2.8 / react-dom 19.2.8.
 - **Styling:** Tailwind CSS v4 via `@tailwindcss/postcss`, with design
   tokens defined using `@theme inline` in `app/globals.css`. Logo colours

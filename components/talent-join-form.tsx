@@ -79,13 +79,13 @@ export function TalentJoinForm() {
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="name">Name</Label>
-            <Input id="name" name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} />
+            <Input id="name" maxLength={120} name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} />
             {errors.name && <FieldError id="name-error" message={errors.name} />}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="email">Email</Label>
             <Input
-              id="email"
+              id="email" maxLength={254}
               name="email"
               type="email"
               autoComplete="email"
@@ -98,7 +98,7 @@ export function TalentJoinForm() {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="role">Role or specialty</Label>
           <Input
-            id="role"
+            id="role" maxLength={160}
             name="role"
             placeholder="e.g. Backend engineer, automation consultant"
             aria-invalid={Boolean(errors.role)} aria-describedby={errors.role ? "role-error" : undefined}
@@ -108,12 +108,12 @@ export function TalentJoinForm() {
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="skills">Skills (optional)</Label>
-          <Textarea id="skills" name="skills" rows={3} />
+          <Textarea id="skills" maxLength={2000} name="skills" rows={3} />
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="linkUrl">Portfolio or LinkedIn (optional)</Label>
-          <Input id="linkUrl" name="linkUrl" type="url" placeholder="https://" />
+          <Input id="linkUrl" maxLength={500} name="linkUrl" type="url" placeholder="https://" />
         </div>
 
         {status === "error" && serverMessage && Object.keys(errors).length === 0 && (

@@ -97,13 +97,13 @@ export function ConsultationForm() {
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="name">Name</Label>
-            <Input id="name" name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} />
+            <Input id="name" maxLength={120} name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} />
             {errors.name && <FieldError id="name-error" message={errors.name} />}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="company">Company</Label>
             <Input
-              id="company"
+              id="company" maxLength={160}
               name="company"
               autoComplete="organization"
               aria-invalid={Boolean(errors.company)} aria-describedby={errors.company ? "company-error" : undefined}
@@ -115,7 +115,7 @@ export function ConsultationForm() {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="email">Email</Label>
           <Input
-            id="email"
+            id="email" maxLength={254}
             name="email"
             type="email"
             autoComplete="email"
@@ -129,7 +129,7 @@ export function ConsultationForm() {
             What do you want to automate or integrate?
           </Label>
           <Textarea
-            id="automationGoal"
+            id="automationGoal" maxLength={5000}
             name="automationGoal"
             rows={5}
             aria-invalid={Boolean(errors.automationGoal)} aria-describedby={errors.automationGoal ? "automationGoal-error" : undefined}

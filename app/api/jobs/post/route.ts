@@ -1,38 +1,25 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { appendJobRequest, type JobRequest } from "@/lib/jobs";
+import { parseFields } from "@/lib/fields";
+import { allowRequest } from "@/lib/rate-limit";
+import { clientIp, readJsonBody } from "@/lib/request";
 import { renderNotificationEmail, sendTeamNotification } from "@/lib/email";
 
-interface PostJobBody {
-  title?: string;
-  company?: string;
-  contactEmail?: string;
-  location?: string;
-  employmentType?: string;
-  description?: string;
-}
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function fieldErrors(body: PostJobBody) {
-  const errors: Partial<Record<keyof PostJobBody, string>> = {};
-
-  if (!body.title?.trim()) errors.title = "Job title is required.";
-  if (!body.company?.trim()) errors.company = "Company is required.";
-  if (!body.contactEmail?.trim()) {
-    errors.contactEmail = "Contact email is required.";
-  } else if (!EMAIL_RE.test(body.contactEmail.trim())) {
-    errors.contactEmail = "Enter a valid email address.";
-  }
-  if (!body.location?.trim()) errors.location = "Location is required.";
-  if (!body.employmentType?.trim())
-    errors.employmentType = "Employment type is required.";
-  if (!body.description?.trim() || body.description.trim().length < 30) {
-    errors.description = "Add a description of at least 30 characters.";
-  }
-
-  return errors;
-}
+const rules = {
+  title: { label: "Job title", max: 160, required: "Job title is required." },
+  company: { label: "Company", max: 160, required: "Company is required." },
+  contactEmail: { label: "Contact email", max: 254, required: "Contact email is required.", email: true },
+  location: { label: "Location", max: 160, required: "Location is required." },
+  employmentType: { label: "Employment type", max: 80, required: "Employment type is required." },
+  description: {
+    label: "Description",
+    max: 5000,
+    required: "Add a description of at least 30 characters.",
+    min: { length: 30, message: "Add a description of at least 30 characters." },
+    multiline: true,
+  },
+};
 
 // Persisted to Firestore (see lib/jobs.ts / lib/firebase-admin.ts) and
 // emailed to the team inbox via Resend (lib/email.ts) so a pending request
@@ -40,34 +27,34 @@ function fieldErrors(body: PostJobBody) {
 // collection with status "pending" and are not surfaced on /jobs until
 // approved and copied into labs_jobs.
 export async function POST(request: Request) {
-  let body: PostJobBody;
-
-  try {
-    body = await request.json();
-  } catch {
+  const read = await readJsonBody(request);
+  if (!("body" in read)) {
     return NextResponse.json(
-      { success: false, message: "Request body must be valid JSON." },
+      { success: false, message: read.message },
+      { status: read.status }
+    );
+  }
+
+  const parsed = parseFields(read.body, rules);
+  if ("errors" in parsed) {
+    return NextResponse.json(
+      { success: false, message: "Please fix the highlighted fields.", errors: parsed.errors },
       { status: 400 }
     );
   }
 
-  const errors = fieldErrors(body);
-
-  if (Object.keys(errors).length > 0) {
+  // Counted only after validation, so fixing a typo does not use up attempts.
+  if (!allowRequest(`jobs/post:${clientIp(request)}`)) {
     return NextResponse.json(
-      { success: false, message: "Please fix the highlighted fields.", errors },
-      { status: 400 }
+      { success: false, message: "Too many attempts. Wait a few minutes, then try again." },
+      { status: 429 }
     );
   }
+  const { values } = parsed;
 
   const record: JobRequest = {
     id: randomUUID(),
-    title: body.title!.trim(),
-    company: body.company!.trim(),
-    contactEmail: body.contactEmail!.trim(),
-    location: body.location!.trim(),
-    employmentType: body.employmentType!.trim(),
-    description: body.description!.trim(),
+    ...values,
     status: "pending",
     submittedAt: new Date().toISOString(),
   };

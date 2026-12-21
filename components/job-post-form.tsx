@@ -80,12 +80,12 @@ export function JobPostForm() {
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="title">Job title</Label>
-            <Input id="title" name="title" aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? "title-error" : undefined} />
+            <Input id="title" maxLength={160} name="title" aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? "title-error" : undefined} />
             {errors.title && <FieldError id="title-error" message={errors.title} />}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="company">Company</Label>
-            <Input id="company" name="company" aria-invalid={Boolean(errors.company)} aria-describedby={errors.company ? "company-error" : undefined} />
+            <Input id="company" maxLength={160} name="company" aria-invalid={Boolean(errors.company)} aria-describedby={errors.company ? "company-error" : undefined} />
             {errors.company && <FieldError id="company-error" message={errors.company} />}
           </div>
         </div>
@@ -93,7 +93,7 @@ export function JobPostForm() {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="contactEmail">Contact email</Label>
           <Input
-            id="contactEmail"
+            id="contactEmail" maxLength={254}
             name="contactEmail"
             type="email"
             aria-invalid={Boolean(errors.contactEmail)} aria-describedby={errors.contactEmail ? "contactEmail-error" : undefined}
@@ -105,7 +105,7 @@ export function JobPostForm() {
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="location">Location</Label>
             <Input
-              id="location"
+              id="location" maxLength={160}
               name="location"
               placeholder="Remote, or a city"
               aria-invalid={Boolean(errors.location)} aria-describedby={errors.location ? "location-error" : undefined}
@@ -115,7 +115,7 @@ export function JobPostForm() {
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="employmentType">Employment type</Label>
             <Input
-              id="employmentType"
+              id="employmentType" maxLength={80}
               name="employmentType"
               placeholder="Full-time, contract, etc."
               aria-invalid={Boolean(errors.employmentType)} aria-describedby={errors.employmentType ? "employmentType-error" : undefined}
@@ -127,7 +127,7 @@ export function JobPostForm() {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="description">Description</Label>
           <Textarea
-            id="description"
+            id="description" maxLength={5000}
             name="description"
             rows={6}
             aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? "description-error" : undefined}
