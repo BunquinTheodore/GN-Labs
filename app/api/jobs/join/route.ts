@@ -1,62 +1,52 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { appendTalentSignup, type TalentSignup } from "@/lib/jobs";
+import { parseFields } from "@/lib/fields";
+import { allowRequest } from "@/lib/rate-limit";
+import { clientIp, readJsonBody } from "@/lib/request";
 import { renderNotificationEmail, sendTeamNotification } from "@/lib/email";
 
-interface JoinTalentBody {
-  name?: string;
-  email?: string;
-  role?: string;
-  skills?: string;
-  linkUrl?: string;
-}
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function fieldErrors(body: JoinTalentBody) {
-  const errors: Partial<Record<keyof JoinTalentBody, string>> = {};
-
-  if (!body.name?.trim()) errors.name = "Name is required.";
-  if (!body.email?.trim()) {
-    errors.email = "Email is required.";
-  } else if (!EMAIL_RE.test(body.email.trim())) {
-    errors.email = "Enter a valid email address.";
-  }
-  if (!body.role?.trim()) errors.role = "Role or specialty is required.";
-
-  return errors;
-}
+const rules = {
+  name: { label: "Name", max: 120, required: "Name is required." },
+  email: { label: "Email", max: 254, required: "Email is required.", email: true },
+  role: { label: "Role", max: 160, required: "Role or specialty is required." },
+  skills: { label: "Skills", max: 2000, multiline: true },
+  linkUrl: { label: "Link", max: 500 },
+};
 
 // Persisted to Firestore (see lib/jobs.ts / lib/firebase-admin.ts) and
 // emailed to the team inbox via Resend (lib/email.ts).
 export async function POST(request: Request) {
-  let body: JoinTalentBody;
-
-  try {
-    body = await request.json();
-  } catch {
+  const read = await readJsonBody(request);
+  if (!("body" in read)) {
     return NextResponse.json(
-      { success: false, message: "Request body must be valid JSON." },
+      { success: false, message: read.message },
+      { status: read.status }
+    );
+  }
+
+  const parsed = parseFields(read.body, rules);
+  if ("errors" in parsed) {
+    return NextResponse.json(
+      { success: false, message: "Please fix the highlighted fields.", errors: parsed.errors },
       { status: 400 }
     );
   }
 
-  const errors = fieldErrors(body);
-
-  if (Object.keys(errors).length > 0) {
+  // Counted only after validation, so fixing a typo does not use up attempts.
+  if (!allowRequest(`jobs/join:${clientIp(request)}`)) {
     return NextResponse.json(
-      { success: false, message: "Please fix the highlighted fields.", errors },
-      { status: 400 }
+      { success: false, message: "Too many attempts. Wait a few minutes, then try again." },
+      { status: 429 }
     );
   }
+  const { values } = parsed;
 
   const record: TalentSignup = {
     id: randomUUID(),
-    name: body.name!.trim(),
-    email: body.email!.trim(),
-    role: body.role!.trim(),
-    skills: body.skills?.trim() || undefined,
-    linkUrl: body.linkUrl?.trim() || undefined,
+    ...values,
+    skills: values.skills || undefined,
+    linkUrl: values.linkUrl || undefined,
     submittedAt: new Date().toISOString(),
   };
 

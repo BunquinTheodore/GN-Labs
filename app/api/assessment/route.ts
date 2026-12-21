@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { parseLead, questions } from "@/lib/assessment";
 import { allowRequest } from "@/lib/rate-limit";
+import { clientIp, readJsonBody } from "@/lib/request";
 import { adminDb } from "@/lib/firebase-admin";
 import { renderNotificationEmail, sendTeamNotification } from "@/lib/email";
 
@@ -9,15 +10,11 @@ import { renderNotificationEmail, sendTeamNotification } from "@/lib/email";
 // the team inbox. `status` starts at "new" for the team to update as they
 // follow up.
 export async function POST(request: Request) {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json(
-      { success: false, message: "Request body must be valid JSON." },
-      { status: 400 },
-    );
+  const read = await readJsonBody(request);
+  if (!("body" in read)) {
+    return NextResponse.json({ success: false, message: read.message }, { status: read.status });
   }
+  const { body } = read;
 
   if ((body as { website?: unknown } | null)?.website) {
     return NextResponse.json({ success: true });
@@ -32,7 +29,7 @@ export async function POST(request: Request) {
   }
 
   // Counted only after validation, so fixing a typo does not use up attempts.
-  if (!allowRequest(request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown")) {
+  if (!allowRequest(`assessment:${clientIp(request)}`)) {
     return NextResponse.json(
       { success: false, message: "Too many attempts. Wait a few minutes, then try again." },
       { status: 429 },
