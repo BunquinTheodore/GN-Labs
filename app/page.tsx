@@ -29,14 +29,13 @@ export default function HomePage() {
             <p className="deck-eyebrow">AI integration for business</p>
           </div>
 
-          <h1 id="home-title" className="deck-title mt-20 max-w-5xl text-[clamp(2.5rem,6.6vw,5.25rem)] sm:mt-28">
-            Practical AI integrations that fit how your team already works.
+          <h1 id="home-title" className="deck-title mt-12 max-w-4xl text-[clamp(2rem,4.6vw,3.75rem)] sm:mt-16">
+            AI that works the way your team does.
           </h1>
 
-          <p className="deck-intro mt-8 max-w-2xl">
-            GN Labs designs and builds AI-powered automations and integrations
-            for growing businesses, from a first working pilot to a system your
-            team can rely on.
+          <p className="deck-intro mt-6 max-w-xl">
+            Automations and integrations for growing businesses, from first
+            pilot to a system you rely on.
           </p>
 
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
