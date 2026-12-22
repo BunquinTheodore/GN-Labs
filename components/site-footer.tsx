@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { GnMark } from "@/components/gn/gn-mark";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "@/components/deck/primitives";
@@ -52,13 +52,7 @@ export function SiteFooter() {
         <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div className="flex flex-col gap-4">
             <Link href="/" aria-label="GN Labs, home" className="w-fit">
-              <Image
-                src="/brand/gn-labs-logo-mark.png"
-                alt="GN Labs"
-                width={618}
-                height={455}
-                className="h-12 w-auto"
-              />
+              <GnMark className="h-11" />
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-mist-dim">
               AI automations and integrations for growing businesses.

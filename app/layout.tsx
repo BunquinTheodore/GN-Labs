@@ -3,7 +3,8 @@ import { Josefin_Sans, Manrope } from "next/font/google";
 import "./globals.css";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
-import { Splash } from "@/components/splash";
+import { GnLoader } from "@/components/gn/gn-loader";
+import { LoadedFlag } from "@/components/loaded-flag";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { ClickSoundProvider } from "@/components/ClickSoundProvider";
 import { cn } from "@/lib/utils";
@@ -61,7 +62,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-dvh bg-ink text-mist">
         <ClickSoundProvider />
-        <Splash />
+        <GnLoader />
+        <LoadedFlag />
         <SmoothScroll />
         <div className="gn-content-guard flex min-h-dvh flex-col">
           <a href="#main" className="gn-skip">Skip to content</a>

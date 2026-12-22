@@ -314,42 +314,7 @@
       linear-gradient(90deg, var(--cyan), var(--amber)) border-box;
   }
 
-  /* -------------------------------------------------------------------
-     Intro splash, same as GN Academy and GN Club: the wordmark rises in,
-     a bar fills with the logo colours, then the curtain lifts. Pure CSS,
-     on every full page load (see components/splash.tsx).
-  ------------------------------------------------------------------- */
-  .gn-splash {
-    position: fixed;
-    inset: 0;
-    z-index: 999;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    background: #050605;
-    animation: gn-splash-out 0.3s cubic-bezier(0.76, 0, 0.24, 1) 0.5s forwards;
-  }
-  .gn-splash-title {
-    font-family: var(--font-title);
-    font-weight: 300;
-    font-size: clamp(1.5rem, 2.9vw + 0.9rem, 2.6rem);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #fafafa;
-    animation: gn-splash-title 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .gn-splash-bar {
-    width: 9rem;
-    height: 2px;
-    border-radius: 2px;
-    transform-origin: left;
-    background: linear-gradient(90deg, #17c9e2, #caf14a, #f5dc2c);
-    animation: gn-splash-bar 0.5s cubic-bezier(0.65, 0, 0.35, 1) both;
-  }
-
-  /* Keeps the page out of the tab order while the splash covers it. */
+  /* Keeps the page out of the tab order for the first half second of the loading screen. */
   .gn-content-guard {
     visibility: hidden;
     animation: gn-content-reveal 1ms linear 0.55s forwards;
@@ -358,27 +323,6 @@
   @keyframes gn-content-reveal {
     to {
       visibility: visible;
-    }
-  }
-  @keyframes gn-splash-title {
-    from {
-      opacity: 0;
-      translate: 0 0.5rem;
-    }
-  }
-  @keyframes gn-splash-bar {
-    from {
-      transform: scaleX(0);
-    }
-  }
-  @keyframes gn-splash-out {
-    99% {
-      visibility: visible;
-    }
-    100% {
-      transform: translateY(-100%);
-      visibility: hidden;
-      pointer-events: none;
     }
   }
 }
@@ -507,10 +451,10 @@
   .gn-page > section:first-child > div > :nth-child(3) { --gn-i: 2; }
   .gn-page > section:first-child > div > :nth-child(4) { --gn-i: 3; }
   .gn-page > section:first-child > div > :nth-child(n + 5) { --gn-i: 4; }
-  /* On a full load, wait for the splash curtain. Only the delay changes, so
+  /* On a full load, wait for the loading screen's curtain. Only the delay changes, so
      nothing replays when [data-loaded] lands. */
   html:not([data-loaded]) .gn-page > section:first-child > div > * {
-    --gn-wait: 0.55s;
+    --gn-wait: var(--gn-loader-exit, 1.05s);
   }
 
   /* Everything below the cover reveals as it scrolls into view. Browsers
@@ -576,8 +520,6 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .gn-splash,
-  .gn-splash-bar,
   .gn-content-guard {
     animation-delay: 0.15s !important;
   }

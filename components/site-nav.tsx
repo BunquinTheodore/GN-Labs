@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { GnMark } from "@/components/gn/gn-mark";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/deck/primitives";
@@ -66,14 +66,7 @@ export function SiteNav() {
     <header className="theme-dark sticky top-0 z-40 w-full border-b border-lime/25">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center transition-[scale] duration-300 ease-out hover:scale-105 active:scale-95" aria-label="GN Labs, home">
-          <Image
-            src="/brand/gn-labs-logo-mark.png"
-            alt="GN Labs"
-            width={618}
-            height={455}
-            priority
-            className="h-11 w-auto max-w-none lg:h-9"
-          />
+          <GnMark className="h-10 max-w-none lg:h-9" priority />
         </Link>
 
         <div className="hidden items-center gap-6 lg:flex xl:gap-9">
