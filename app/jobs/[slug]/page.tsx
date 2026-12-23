@@ -6,6 +6,10 @@ import { Band, ButtonLink } from "@/components/deck/primitives";
 import { Panel } from "@/components/panel";
 import { getJobBySlug, getJobs } from "@/lib/jobs";
 
+// Every job page is built with the site, like the list that links to it. Any
+// other address is a 404 that needs no database call.
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const jobs = await getJobs();
   return jobs.map((job) => ({ slug: job.slug }));
