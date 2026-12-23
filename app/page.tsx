@@ -102,7 +102,7 @@ export default function HomePage() {
         </div>
 
         <Box as="div" highlight className="mt-5 gap-6 px-6 py-16 sm:px-12 sm:py-24">
-          <h2 className="deck-title text-[clamp(2rem,5vw,3.5rem)]">Book a consultation.</h2>
+          <h2 className="deck-title text-[min(8.4vw,2rem)] sm:text-[clamp(2rem,5vw,3.5rem)]">Book a consultation.</h2>
           <p className="deck-body max-w-2xl text-lg">
             Tell us a bit about your business and what you would like to
             automate or integrate. We will follow up by email to confirm a time.

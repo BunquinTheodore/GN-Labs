@@ -51,7 +51,13 @@ export function BrandsSection() {
     >
       <ul className="gn-row-3 grid grid-cols-2 gap-5 lg:grid-cols-3">
         {brands.map((brand) => (
-          <Box key={brand} as="li" title={brand} className="min-h-36 sm:min-h-48" />
+          // On a phone the type shrinks with the box, so the longest name stays inside it.
+          <Box
+            key={brand}
+            as="li"
+            title={brand}
+            className="min-h-36 max-sm:px-1 sm:min-h-48 max-sm:[&_h3]:text-[clamp(0.75rem,3.7vw,1.1rem)]"
+          />
         ))}
       </ul>
     </Band>

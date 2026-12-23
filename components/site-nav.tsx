@@ -96,7 +96,7 @@ export function SiteNav() {
             type="button"
             variant="outline"
             size="icon"
-            className="gn-burger-btn size-11 lg:hidden"
+            className="gn-burger-btn size-11 lg:hidden print:hidden"
             aria-expanded={open}
             aria-controls={menuId}
             aria-label={open ? "Close menu" : "Open menu"}
@@ -117,7 +117,7 @@ export function SiteNav() {
         ref={panelRef}
         data-open={open}
         inert={!open}
-        className={`gn-sheet lg:hidden ${open ? "border-t border-glass-border" : ""}`}
+        className={`gn-sheet lg:hidden print:hidden! ${open ? "border-t border-glass-border" : ""}`}
       >
         <div className="px-4 sm:px-6">
           <div className="flex flex-col gap-1 pb-4 pt-2">
