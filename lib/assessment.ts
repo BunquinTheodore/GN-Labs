@@ -100,6 +100,13 @@ export function emailError(value: unknown): string | null {
   return null;
 }
 
+/** The first step that still needs something: 0 to 4 are the questions, then email and consent, then the review. */
+export function firstOpenStep(answers: Answers, email: string, consent: boolean): number {
+  const open = questions.findIndex((question) => answerError(question, answers[question.id]));
+  if (open !== -1) return open;
+  return emailError(email) || !consent ? questions.length : questions.length + 1;
+}
+
 export type Lead = {
   email: string;
   name?: string;

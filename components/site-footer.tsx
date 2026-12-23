@@ -1,7 +1,7 @@
 import { GnMark } from "@/components/gn/gn-mark";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { ButtonLink } from "@/components/deck/primitives";
+import { PlanLink } from "@/components/plan-link";
 
 const footerColumns = [
   {
@@ -43,10 +43,10 @@ export function SiteFooter() {
               Find out where AI saves your team the most time.
             </p>
           </div>
-          <ButtonLink href="/assessment" className="shrink-0">
+          <PlanLink className="shrink-0">
             Get my free plan
             <ArrowRight aria-hidden="true" />
-          </ButtonLink>
+          </PlanLink>
         </div>
 
         <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
@@ -62,12 +62,12 @@ export function SiteFooter() {
           {footerColumns.map((column) => (
             <nav key={column.title} aria-label={column.title} className="flex flex-col gap-3">
               <p className="deck-eyebrow">{column.title}</p>
-              <ul className="flex flex-col gap-1">
+              <ul className="flex flex-col gap-1 pointer-coarse:gap-0">
                 {column.links.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="gn-underline inline-block py-1 text-sm text-mist-dim transition-colors hover:text-mist"
+                      className="gn-underline inline-block py-1 text-sm text-mist-dim hover:text-mist pointer-coarse:py-3"
                     >
                       {link.label}
                     </Link>

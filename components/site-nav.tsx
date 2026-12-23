@@ -6,6 +6,7 @@ import { GnMark } from "@/components/gn/gn-mark";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/deck/primitives";
+import { PlanLink } from "@/components/plan-link";
 
 const links = [
   { href: "/takeover", label: "Offer" },
@@ -75,7 +76,7 @@ export function SiteNav() {
               key={link.href}
               href={link.href}
               aria-current={current(link.href)}
-              className="gn-underline py-2 text-[0.75rem] font-bold tracking-[0.16em] text-mist-dim uppercase transition-colors hover:text-mist aria-[current=page]:text-mist"
+              className="gn-underline py-2 text-[0.75rem] font-bold tracking-[0.16em] text-mist-dim uppercase hover:text-mist aria-[current=page]:text-mist"
             >
               {link.label}
             </Link>
@@ -86,9 +87,9 @@ export function SiteNav() {
           <ButtonLink href="/consultation" variant="outline" size="sm" className="hidden lg:inline-flex">
             Book a Consultation
           </ButtonLink>
-          <ButtonLink href="/assessment" size="sm" className="hidden sm:inline-flex">
+          <PlanLink size="sm" className="hidden sm:inline-flex">
             Get my free plan
-          </ButtonLink>
+          </PlanLink>
 
           <Button
             ref={toggleRef}
@@ -133,14 +134,9 @@ export function SiteNav() {
               </Link>
             ))}
             <div className="gn-sheet-item mt-2 flex flex-col gap-2" style={{ "--i": links.length } as React.CSSProperties}>
-              <ButtonLink
-                href="/assessment"
-                onClick={() => setOpen(false)}
-                size="sm"
-                className="justify-center sm:hidden"
-              >
+              <PlanLink onClick={() => setOpen(false)} size="sm" className="h-11 justify-center sm:hidden">
                 Get my free plan
-              </ButtonLink>
+              </PlanLink>
               <ButtonLink
                 href="/consultation"
                 variant="outline"
