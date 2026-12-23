@@ -1,6 +1,6 @@
 import "server-only";
 
-import { adminDb } from "@/lib/firebase-admin";
+import { adminDb } from "./firebase-admin.ts";
 
 export interface Job {
   slug: string;
@@ -16,48 +16,46 @@ export interface Job {
   isExample?: boolean;
 }
 
-export interface TalentSignup {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  skills?: string;
-  linkUrl?: string;
-  submittedAt: string;
-}
-
-export interface JobRequest {
-  id: string;
-  title: string;
-  company: string;
-  contactEmail: string;
-  location: string;
-  employmentType: string;
-  description: string;
-  status: "pending" | "approved" | "rejected";
-  submittedAt: string;
-}
-
-export interface ConsultationRequest {
-  id: string;
-  name: string;
-  company: string;
-  email: string;
-  automationGoal: string;
-  budgetRange?: string;
-  preferredDate?: string;
-  submittedAt: string;
-}
-
-// Firestore collections, namespaced with a `labs_` prefix so this app's data
-// can never collide with GN Academy's own collections in the shared
-// Firebase project. All access here goes through the admin SDK (service
-// account), which bypasses Firestore security rules — there is no
-// client-side Firestore access from GN Labs.
+// The public job list. Only the team writes to it: the "post a job" form saves
+// to `labs_job_requests` instead, and a request appears here once someone has
+// reviewed it and copied it over.
 const JOBS_COLLECTION = "labs_jobs";
-const JOB_REQUESTS_COLLECTION = "labs_job_requests";
-const TALENT_COLLECTION = "labs_talent";
-const CONSULTATIONS_COLLECTION = "labs_consultations";
+
+/**
+ * The public fields of a job document, or null when it has no usable address
+ * or title. Everything else stays out of the pages, such as the contact email
+ * on a request that was copied over whole.
+ */
+export function toJob(data: Record<string, unknown>): Job | null {
+  const text = (key: string) => (typeof data[key] === "string" ? data[key].trim() : "");
+  const slug = text("slug");
+  const title = text("title");
+  if (!slug || slug.includes("/") || !title) return null;
+
+  const postedAt = data.postedAt as { toDate?: () => Date } | null | undefined;
+  return {
+    slug,
+    title,
+    company: text("company"),
+    location: text("location"),
+    remote: data.remote === true,
+    employmentType: text("employmentType"),
+    // The Firebase console saves dates as timestamps.
+    postedAt: postedAt?.toDate ? postedAt.toDate().toISOString().slice(0, 10) : text("postedAt"),
+    summary: text("summary"),
+    description: text("description"),
+    tags: Array.isArray(data.tags) ? data.tags.filter((tag) => typeof tag === "string") : [],
+    isExample: data.isExample === true,
+  };
+}
+
+function readJobs(snapshot: FirebaseFirestore.QuerySnapshot): Job[] {
+  return snapshot.docs.flatMap((doc) => {
+    const job = toJob(doc.data());
+    if (!job) console.warn("[data] skipped a job without a slug or title", { id: doc.id });
+    return job ?? [];
+  });
+}
 
 export async function getJobs(): Promise<Job[]> {
   try {
@@ -68,7 +66,7 @@ export async function getJobs(): Promise<Job[]> {
     // without a valid postedAt still shows up (just sorted last), instead
     // of vanishing with no error.
     const snapshot = await adminDb().collection(JOBS_COLLECTION).get();
-    const jobs = snapshot.docs.map((doc) => doc.data() as Job);
+    const jobs = readJobs(snapshot);
     return jobs.sort((a, b) => {
       const aTime = Date.parse(a.postedAt);
       const bTime = Date.parse(b.postedAt);
@@ -87,20 +85,10 @@ export async function getJobs(): Promise<Job[]> {
 }
 
 export async function getJobBySlug(slug: string): Promise<Job | undefined> {
-  const jobs = await getJobs();
-  return jobs.find((job) => job.slug === slug);
-}
-
-export async function appendJobRequest(record: JobRequest): Promise<void> {
-  await adminDb().collection(JOB_REQUESTS_COLLECTION).doc(record.id).set(record);
-}
-
-export async function appendTalentSignup(record: TalentSignup): Promise<void> {
-  await adminDb().collection(TALENT_COLLECTION).doc(record.id).set(record);
-}
-
-export async function appendConsultationRequest(
-  record: ConsultationRequest
-): Promise<void> {
-  await adminDb().collection(CONSULTATIONS_COLLECTION).doc(record.id).set(record);
+  try {
+    return readJobs(await adminDb().collection(JOBS_COLLECTION).where("slug", "==", slug).limit(1).get())[0];
+  } catch (error) {
+    console.warn("[data] could not read a job from Firestore", error);
+    return undefined;
+  }
 }

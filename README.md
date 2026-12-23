@@ -31,29 +31,30 @@ job listings.
 - **Icons:** `lucide-react`.
 - **Fonts:** `next/font/google` (self-hosted at build, not linked
   Google Fonts) — Geist for body text, Space Grotesk for display/headings.
-- **Backend/CMS/forms:** No CMS and no admin UI. All three forms
-  (consultation, post-a-job, join-talent-list) post to local Next.js Route
-  Handlers under `app/api/`, which persist through `lib/jobs.ts` /
-  `lib/firebase-admin.ts` to **Cloud Firestore** — this reuses GN Academy's
-  existing Firebase project (same project id / service account) but writes
+- **Backend/CMS/forms:** No CMS and no admin UI. All four forms
+  (consultation, post-a-job, join-talent-list, assessment) post to local
+  Next.js Route Handlers under `app/api/`, which share one handler
+  (`lib/form-route.ts`) and persist to **Cloud Firestore** — this reuses GN
+  Academy's existing Firebase project (same project id / service account) but writes
   to its own `labs_`-prefixed collections (`labs_jobs`, `labs_job_requests`,
-  `labs_talent`, `labs_consultations`) so GN Labs data can never collide
-  with GN Academy's own collections in that shared project. The admin SDK
+  `labs_talent`, `labs_consultations`, `labs_leads`, `labs_limits`) so GN Labs
+  data can never collide with GN Academy's own collections in that shared
+  project. The admin SDK
   (service account credentials, via `FIREBASE_ADMIN_PROJECT_ID` /
   `FIREBASE_ADMIN_CLIENT_EMAIL` / `FIREBASE_ADMIN_PRIVATE_KEY` env vars)
   bypasses Firestore security rules — there is no client-side Firestore
   access from GN Labs.
-  - `POST /api/consultation` validates input, writes a
-    `labs_consultations` document, and logs non-sensitive submission
-    metadata server-side (`app/api/consultation/route.ts`) — there is no
-    email, CRM, or calendar integration behind it yet, but the submission
-    itself is durably stored in Firestore.
-  - `POST /api/jobs/post` and `POST /api/jobs/join` validate input and
-    write documents to the `labs_job_requests` and `labs_talent`
-    collections respectively via `lib/jobs.ts`. If the Firestore write
-    throws (bad/missing credentials, Firestore unreachable, etc.), the
+  - Every form route validates input, writes one document
+    (`labs_consultations`, `labs_job_requests`, `labs_talent` or
+    `labs_leads`) and then emails the team inbox. There is no CRM or calendar
+    integration. If the Firestore write fails or takes over 8 seconds, the
     routes surface that honestly (`success: false`) rather than faking
     success.
+  - Submissions and alert emails are limited per visitor and per form, and all
+    servers share the counts through `labs_limits`. On a very busy day the
+    emails stop and submissions are only saved, so look in Firestore too. The
+    numbers are in `lib/rate-limit.ts` and `lib/submissions.ts`. Raise them
+    before an event where many people sign up over one Wi-Fi connection.
   - `POST /api/assessment` validates the onboarding answers from
     `/assessment`, writes a `labs_leads` document
     (email, answers, consent, marketing opt-in, `status: "new"`) and emails
@@ -75,10 +76,10 @@ job listings.
 | `/services` | `app/services/page.tsx` | Services page: 3-step approach (Scope / Pilot / Rollout) plus an explicit "detailed service list: to be confirmed" placeholder card linking to `/consultation`. |
 | `/consultation` | `app/consultation/page.tsx` | Consultation booking form page (renders `ConsultationForm`). |
 | `/jobs` | `app/jobs/page.tsx` | Job listing page; reads the `labs_jobs` Firestore collection via `lib/jobs.ts`; shows an empty state if there are no jobs, and an "Example" badge/banner when listings are placeholders. |
-| `/jobs/[slug]` | `app/jobs/[slug]/page.tsx` | Job detail page; 404s via `notFound()` for an unknown slug; statically generated slugs via `generateStaticParams`. |
+| `/jobs/[slug]` | `app/jobs/[slug]/page.tsx` | Job detail page; every job is built with the site (`generateStaticParams`), and any other address is a 404. |
 | `/jobs/post` | `app/jobs/post/page.tsx` | "Post a job" request form (renders `JobPostForm`); submissions require manual admin approval. |
 | `/jobs/join` | `app/jobs/join/page.tsx` | "Join the talent list" form (renders `TalentJoinForm`). |
-| `POST /api/consultation` | `app/api/consultation/route.ts` | Validates and writes a `labs_consultations` Firestore document; no email/CRM/calendar integration yet. |
+| `POST /api/consultation` | `app/api/consultation/route.ts` | Validates and writes a `labs_consultations` Firestore document, then emails the team inbox. |
 | `POST /api/jobs/post` | `app/api/jobs/post/route.ts` | Validates and writes a pending job-post request document to the `labs_job_requests` collection. |
 | `POST /api/jobs/join` | `app/api/jobs/join/route.ts` | Validates and writes a talent signup document to the `labs_talent` collection. |
 
@@ -91,10 +92,11 @@ job listings.
   `job-post-form.tsx`, `talent-join-form.tsx`.
 - `components/ui/` — shadcn/ui primitives (badge, button, input, label,
   select, separator, textarea).
-- `lib/jobs.ts` — Firestore data access layer: `getJobs`, `getJobBySlug`,
-  `appendJobRequest`, `appendTalentSignup`, `appendConsultationRequest`;
-  `getJobs` sorts results in memory (rather than via Firestore's own
-  `.orderBy("postedAt")`) so a manually-inserted job document missing that
+- `lib/form-route.ts` and `lib/submissions.ts` — the handler behind every form
+  route, and the storage and limits behind that.
+- `lib/jobs.ts` — reads the job list: `getJobs` and `getJobBySlug` return only
+  the public fields of a job; `getJobs` sorts results in memory (rather than
+  via Firestore's own `.orderBy("postedAt")`) so a manually-inserted job document missing that
   field still shows up instead of silently being dropped, and falls back
   to an empty array with a logged warning if Firestore is unreachable.
 - `lib/firebase-admin.ts` — lazily-initialized Firebase Admin SDK app/
@@ -105,7 +107,8 @@ job listings.
 - `lib/utils.ts` — re-exports `cn` from the `cn` package.
 - Firestore collections (the "database" for the job board and
   consultation form; there is no `data/` directory anymore) — `labs_jobs`,
-  `labs_job_requests`, `labs_talent`, `labs_consultations`.
+  `labs_job_requests`, `labs_talent`, `labs_consultations`, `labs_leads`, and
+  `labs_limits` (counts only, no personal data).
 - `app/globals.css` — black and white design tokens (the legacy
   `--lime`/`--cyan`/`--amber` names all resolve to the foreground color)
   and the deck system.
@@ -130,7 +133,8 @@ job listings.
     immediately — there is no admin UI or automated path from
     `labs_job_requests` into `labs_jobs`; publishing a job today means
     manually writing/copying a document into `labs_jobs` (e.g. via a
-    one-off script), not editing a file.
+    one-off script), then redeploying, because the job pages are built with
+    the site.
   - "Join the talent list" form that writes a document to the
     `labs_talent` Firestore collection.
   - 3 clearly TODO-labeled example job listings (seeded directly in
@@ -170,11 +174,6 @@ job listings.
   contains the default `create-next-app` SVGs (`file.svg`, `globe.svg`,
   `next.svg`, `vercel.svg`, `window.svg`) plus `favicon.ico` — no team
   photo has been added.
-- **Consultation form has no real backend.** `app/api/consultation/route.ts`
-  validates input and does `console.log` of metadata only (never the raw
-  message or contact info) — there is no email send, CRM write, or
-  calendar booking. A submitted consultation request is not actually
-  followed up on by any automated system.
 - **Job board has no admin/moderation UI.** Approving a pending
   `labs_job_requests` document into `labs_jobs`, or reviewing
   `labs_talent` signups, is a fully manual, out-of-band process — there is
@@ -191,8 +190,6 @@ job listings.
 - **No sitemap/robots/OG image handling** — no `app/sitemap.ts`,
   `app/robots.ts`, or Open Graph image (`opengraph-image`) were found;
   only per-page `<title>`/`<description>` metadata exists.
-- **No automated tests.** No test files, no test runner configured in
-  `package.json` (`scripts` only has `dev`, `build`, `start`, `lint`).
 - **No CI config** was found in the repo (no `.github/workflows`, etc.).
 - **Accessibility notes:**
   - Icon-only mobile menu button (`components/site-nav.tsx`) correctly
@@ -221,7 +218,19 @@ npm run dev     # next dev (Turbopack) — starts the local dev server
 npm run build   # next build — production build
 npm run start   # next start — run the production build
 npm run lint    # eslint
+npm test        # node --test; database tests are skipped without an emulator
 ```
+
+To include the database tests, run them with the Firestore emulator (needs
+Java, and never touches the live project):
+
+```bash
+npx firebase-tools emulators:exec --only firestore --project demo-gn-labs "npm test"
+```
+
+`firestore.rules` denies browsers all access to the database. After changing
+it, publish it to the Firebase project with
+`npx firebase-tools deploy --only firestore:rules --project <project id>`.
 
 No custom port is configured anywhere in the repo (no `.env`, no
 `-p`/`PORT` flag in `package.json` scripts, no hardcoded port in

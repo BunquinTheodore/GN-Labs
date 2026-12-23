@@ -12,7 +12,6 @@ import { getFirestore, type Firestore } from "firebase-admin/firestore";
  * collections in that project.
  */
 let app: App | null = null;
-let db: Firestore | null = null;
 
 function adminApp(): App {
   if (app) return app;
@@ -39,12 +38,10 @@ function adminApp(): App {
   return app;
 }
 
+/**
+ * The client is shared by every copy of this module in the process, so do not
+ * call `settings()` on it: Firestore allows that only once.
+ */
 export function adminDb(): Firestore {
-  if (db) return db;
-  db = getFirestore(adminApp());
-  // Optional fields (e.g. skills, linkUrl, budgetRange) are omitted as
-  // `undefined` rather than `null` by the API routes; without this, the
-  // Firestore SDK throws on any `undefined` property value.
-  db.settings({ ignoreUndefinedProperties: true });
-  return db;
+  return getFirestore(adminApp());
 }

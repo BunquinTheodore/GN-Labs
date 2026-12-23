@@ -26,9 +26,21 @@ test("accepts a complete lead and normalises it", () => {
 });
 
 test("rejects bad emails", () => {
-  for (const bad of ["", "ana", "ana@", "ana@site", "a b@site.com", "a@site..com", 42]) {
+  for (const bad of ["", "ana", "ana@", "ana@site", "a b@site.com", "a@site..com", "a@site.com,b@site.com", 42]) {
     assert.ok(emailError(bad), String(bad));
   }
+  assert.equal(emailError("ivan@xn--e1afmkfd.xn--p1ai"), null);
+});
+
+test("keeps names and typed answers to one line of visible text", () => {
+  const result = parseLead({
+    ...valid,
+    name: "Ana\nEmail: other@example.com\u202E",
+    answers: { ...valid.answers, tools: ["Gmail\r\nSheets"] },
+  });
+  assert.ok("lead" in result);
+  assert.equal(result.lead.name, "Ana Email: other@example.com");
+  assert.equal(result.lead.answers.tools, "Gmail Sheets");
 });
 
 test("requires consent and every answer", () => {

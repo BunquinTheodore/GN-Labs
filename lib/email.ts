@@ -20,31 +20,33 @@ export const TEAM_NOTIFICATION_EMAIL = "gnclub.contactus@gmail.com";
  * `RESEND_API_KEY` is not set in this repo's `.env.local` yet — until it is,
  * this no-ops (logs a skip) rather than throwing or fabricating a key.
  */
-export async function sendTeamNotification(input: {
-  subject: string;
-  html: string;
-}): Promise<boolean> {
-  const apiKey = process.env.RESEND_API_KEY;
+export async function sendTeamNotification(
+  input: { subject: string; html: string },
+  timeoutMs = 10_000,
+): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
 
   if (!apiKey) {
-    console.warn(`[email] skipped (RESEND_API_KEY not set): "${input.subject}"`);
+    // Without the subject, because it can hold a visitor's name.
+    console.warn("[email] skipped (RESEND_API_KEY not set)");
     return false;
   }
 
   try {
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const email = {
       // Resend's sandbox sender only delivers to the account that owns the
       // API key until a verified sending domain is added (see
       // PLAN-OVERVIEW.md's outstanding Resend domain list). This is an env
       // var, not a hardcoded address, so verifying gnlabs.* (or whichever
       // domain is chosen) is the only thing standing between now and mail
       // that reaches the team inbox for real.
-      from: process.env.RESEND_FROM || "GN Labs <onboarding@resend.dev>",
+      from: process.env.RESEND_FROM?.trim() || "GN Labs <onboarding@resend.dev>",
       to: TEAM_NOTIFICATION_EMAIL,
       subject: input.subject,
       html: input.html,
-    });
+    };
+    const { error } = await resend.emails.send(email, { signal: AbortSignal.timeout(timeoutMs) });
 
     if (error) {
       console.error("[email] send failed", error);
@@ -69,7 +71,8 @@ function escapeHtml(value: string): string {
 /** Renders a simple label/value notification email body. Values are escaped. */
 export function renderNotificationEmail(
   heading: string,
-  rows: Array<[label: string, value: string | undefined]>
+  rows: Array<[label: string, value: string | undefined]>,
+  note: string,
 ): string {
   const rowsHtml = rows
     .filter(([, value]) => Boolean(value))
@@ -87,6 +90,7 @@ export function renderNotificationEmail(
     <div style="background-color:#ffffff;border-radius:8px;margin:24px auto;max-width:520px;padding:32px;">
       <h1 style="color:#101B2E;font-size:20px;">${escapeHtml(heading)}</h1>
       ${rowsHtml}
+      <p style="color:#5B6577;font-size:13px;margin:24px 0 0;">${escapeHtml(note)}</p>
     </div>
   </body>
 </html>`;

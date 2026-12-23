@@ -2,10 +2,10 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // GN Labs never reads or writes Firestore from the client. All access
-    // goes through the firebase-admin SDK (service account) from Next.js
-    // API routes, which bypasses these rules entirely. Deny all direct
-    // client access as a safety net.
+    // Browsers get no access at all, signed in or not. The site reads and
+    // writes through the firebase-admin SDK on the server, which these rules
+    // do not apply to. lib/firestore-rules.test.ts checks them, and README.md
+    // ("Dev") says how to publish a change.
     match /{document=**} {
       allow read, write: if false;
     }
