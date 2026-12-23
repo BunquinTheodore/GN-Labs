@@ -27,7 +27,7 @@ export function TakeoverHero({
           <p className="deck-eyebrow">Founding offer / {offer.date}</p>
         </div>
 
-        <Heading id="takeover-hero-title" className="deck-title mt-20 text-[clamp(2.8rem,8vw,6rem)] sm:mt-28">
+        <Heading id="takeover-hero-title" className="deck-title gn-ink mt-20 text-[clamp(2.8rem,8vw,6rem)] sm:mt-28">
           <span className="block">{offer.title[0]}</span>
           <span className="block">{offer.title[1]}</span>
         </Heading>
@@ -47,7 +47,7 @@ export function TakeoverHero({
           )}
         </div>
 
-        <div className="mt-16 grid grid-cols-2 gap-5 sm:grid-cols-[2fr_1fr_1fr]">
+        <div className="gn-row-3 mt-16 grid grid-cols-2 gap-5 sm:grid-cols-[2fr_1fr_1fr]">
           <Box as="div" highlight className="col-span-2 min-h-44 sm:col-span-1 sm:min-h-52">
             <p className="deck-figure text-6xl sm:text-7xl">{offer.price}</p>
             <p className="deck-eyebrow mt-3">Per month</p>

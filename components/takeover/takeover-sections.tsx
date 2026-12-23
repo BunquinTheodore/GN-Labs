@@ -14,9 +14,10 @@ import {
   terms,
 } from "@/lib/takeover-content";
 import { Band, Box, BoxBody, ButtonLink, NumberedBox, PriceTag } from "@/components/deck/primitives";
+import { RunningTotal } from "@/components/takeover/running-total";
 
-const GRID_3 = "grid gap-5 sm:grid-cols-2 lg:grid-cols-3";
-const GRID_2 = "grid gap-5 md:grid-cols-2";
+const GRID_3 = "gn-row-3 grid gap-5 sm:grid-cols-2 lg:grid-cols-3";
+const GRID_2 = "gn-row-2 grid gap-5 md:grid-cols-2";
 
 export function AudienceSection() {
   return (
@@ -48,7 +49,7 @@ export function BrandsSection() {
         </>
       }
     >
-      <ul className="grid grid-cols-2 gap-5 lg:grid-cols-3">
+      <ul className="gn-row-3 grid grid-cols-2 gap-5 lg:grid-cols-3">
         {brands.map((brand) => (
           <Box key={brand} as="li" title={brand} className="min-h-36 sm:min-h-48" />
         ))}
@@ -68,7 +69,12 @@ export function PlanSection() {
           </Box>
         ))}
         <Box as="div" className="min-h-40">
-          <PriceTag label="Total if bought separately" price={plan.totalSeparately} stacked size="lg" />
+          <PriceTag
+            label="Total if bought separately"
+            price={<RunningTotal prices={plan.items.map((item) => item.price)} total={plan.totalSeparately} />}
+            stacked
+            size="lg"
+          />
         </Box>
         <Box as="div" highlight className="min-h-40">
           <PriceTag label="Your price, per month" price={offer.price} stacked size="lg" />
@@ -107,7 +113,12 @@ export function BonusesSection() {
           </Box>
         ))}
         <Box as="div" highlight className="min-h-40 sm:col-span-2 lg:col-span-3">
-          <PriceTag label="Total bonus value" price={bonuses.total} stacked size="lg" />
+          <PriceTag
+            label="Total bonus value"
+            price={<RunningTotal prices={bonuses.items.map((item) => item.price)} total={bonuses.total} />}
+            stacked
+            size="lg"
+          />
         </Box>
       </div>
     </Band>
@@ -170,7 +181,7 @@ export function OwnershipSection() {
 export function GuaranteeSection() {
   return (
     <Band theme="light" id="guarantee" eyebrow="Guarantee" title="Our guarantee">
-      <p className="deck-title -mt-4 max-w-5xl text-[clamp(1.35rem,2.6vw,2.2rem)] leading-snug tracking-[0.08em]">
+      <p className="deck-title gn-ink -mt-4 max-w-5xl text-[clamp(1.35rem,2.6vw,2.2rem)] leading-snug tracking-[0.08em]">
         {guarantee.headline}
       </p>
       <div className={`${GRID_3} mt-12`}>

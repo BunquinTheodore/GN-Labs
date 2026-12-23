@@ -5,14 +5,17 @@ import { TakeoverHero } from "@/components/takeover/takeover-hero";
 
 const pillars = [
   {
+    href: "/services",
     title: "Process automation",
     body: "Map the repetitive work in your business and replace it with reliable, monitored automations.",
   },
   {
+    href: "/services",
     title: "AI integration",
     body: "Connect large language models to the tools your team already uses, without a rebuild.",
   },
   {
+    href: "/services#approach",
     title: "Measurable rollout",
     body: "Every integration ships with a clear scope, a pilot, and a way to tell if it worked.",
   },
@@ -54,10 +57,11 @@ export default function HomePage() {
       </section>
 
       <Band theme="light" id="what" eyebrow="What we do" title="Three ways we help">
-        <ol className="grid gap-5 md:grid-cols-3">
+        <ol className="gn-row-3 grid gap-5 md:grid-cols-3">
           {pillars.map((pillar, index) => (
             <NumberedBox
               key={pillar.title}
+              href={pillar.href}
               stacked
               number={`0${index + 1}`}
               title={pillar.title}
@@ -74,8 +78,8 @@ export default function HomePage() {
       />
 
       <Band theme="light" id="about" eyebrow="Who we are" title="About GN Labs">
-        <div className="grid gap-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div className="deck-box relative aspect-[4/5] overflow-hidden md:aspect-auto md:min-h-96">
+        <div className="gn-row-2 grid gap-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="deck-box gn-ink relative aspect-[4/5] md:aspect-auto md:min-h-96">
             <Image
               src="/team-01.jpg"
               alt="The GN Labs team gathered around a glowing gn Ventures sign"
