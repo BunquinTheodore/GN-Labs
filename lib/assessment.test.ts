@@ -1,7 +1,7 @@
 // Run with: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { emailError, parseLead } from "./assessment.ts";
+import { emailError, firstOpenStep, parseLead } from "./assessment.ts";
 
 const valid = {
   email: " Ana@Example.ph ",
@@ -44,4 +44,13 @@ test("rejects options that are not on the list, and malformed bodies", () => {
   const result = parseLead({ ...valid, answers: { ...valid.answers, goal: ["<script>"] } });
   assert.ok("errors" in result && result.errors.goal);
   assert.ok("errors" in parseLead(null));
+});
+
+test("finds the first step that still needs something", () => {
+  const { answers } = valid;
+  assert.equal(firstOpenStep({}, "", false), 0);
+  assert.equal(firstOpenStep({ ...answers, tools: [" "] }, "ana@example.ph", true), 2);
+  assert.equal(firstOpenStep(answers, "ana@", true), 5);
+  assert.equal(firstOpenStep(answers, "ana@example.ph", false), 5);
+  assert.equal(firstOpenStep(answers, "ana@example.ph", true), 6);
 });

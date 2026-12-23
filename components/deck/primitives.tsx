@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import type { VariantProps } from "class-variance-authority";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -41,12 +42,12 @@ export function Band({
     <section
       id={id}
       aria-labelledby={title ? headingId : undefined}
-      className={cn("deck-band scroll-mt-16", `theme-${theme}`, className)}
+      className={cn("deck-band", `theme-${theme}`, className)}
     >
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
         {eyebrow && <p className="deck-eyebrow">{eyebrow}</p>}
         {title && (
-          <Heading id={headingId} className="deck-title mt-3">
+          <Heading id={headingId} className="deck-title gn-ink mt-3">
             {title}
           </Heading>
         )}
@@ -77,7 +78,7 @@ export function Box({
   return (
     <Tag
       className={cn(
-        "deck-box flex flex-col justify-center gap-3 p-7 sm:p-9",
+        "deck-box gn-ink flex flex-col justify-center gap-3 p-7 sm:p-9",
         highlight && "deck-invert",
         align === "center" ? "items-center text-center" : "items-start text-left",
         className,
@@ -101,7 +102,7 @@ export function PriceTag({
   size = "md",
 }: {
   label: string;
-  price: string;
+  price: ReactNode;
   stacked?: boolean;
   size?: "md" | "lg";
 }) {
@@ -126,6 +127,7 @@ export function NumberedBox({
   title,
   body,
   srPrefix,
+  href,
   as = "li",
   stacked = false,
 }: {
@@ -133,6 +135,8 @@ export function NumberedBox({
   title: string;
   body: ReactNode;
   srPrefix?: string;
+  /** Makes the whole box one link, named by its title. */
+  href?: string;
   as?: "li" | "article";
   /** Numeral above the text instead of beside it (for 3-up rows). */
   stacked?: boolean;
@@ -145,19 +149,35 @@ export function NumberedBox({
         stacked
           ? "justify-start gap-6"
           : "grid grid-cols-[auto_1fr] items-center gap-x-8 sm:gap-x-10",
+        href && "gn-fill group/box",
       )}
     >
       <span className="deck-numeral" aria-hidden="true">
         {number}
       </span>
+      {href && (
+        <ArrowRight
+          aria-hidden="true"
+          className="absolute top-7 right-7 size-5 transition-transform duration-200 ease-out group-hover/box:translate-x-1.5 group-has-[a:focus-visible]/box:translate-x-1.5 sm:top-9 sm:right-9"
+        />
+      )}
       <div className="flex flex-col gap-2">
         <h3 className="deck-box-title">
           {srPrefix && <span className="sr-only">{srPrefix} </span>}
-          {title}
+          {href ? <BoxLink href={href}>{title}</BoxLink> : title}
         </h3>
         <p className="deck-body">{body}</p>
       </div>
     </Box>
+  );
+}
+
+/** A link that covers the whole .gn-fill box around it. The box shows its hover and focus. */
+export function BoxLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="outline-none after:absolute after:inset-0">
+      {children}
+    </Link>
   );
 }
 

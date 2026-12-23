@@ -1,0 +1,118 @@
+/*
+ * GN loading screen, shared by GN Academy, Club, Labs, Media and Ventures.
+ * Keep this file identical on all five sites: only the word in the logo changes.
+ *
+ * Pure CSS. It is in the first HTML the server sends, it never waits for JavaScript, it never blocks
+ * clicks, and it always leaves by itself. The page underneath is already rendered.
+ *
+ * Page entrances can start with the curtain: animation-delay: var(--gn-loader-exit).
+ */
+:root {
+  --gn-loader-exit: 1.05s;
+}
+
+.gn-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  background: #000;
+  pointer-events: none;
+  animation: gn-loader-lift 0.5s cubic-bezier(0.76, 0, 0.24, 1) var(--gn-loader-exit) both;
+}
+
+/* The logo's own gradient, as the curtain's bottom edge. */
+.gn-loader::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, #05bee6, #39e4e5 18%, #8bea9a 44%, #ccea5b 68%, #fcd323);
+  opacity: 0;
+  animation: gn-loader-show 0.12s linear calc(var(--gn-loader-exit) - 0.06s) both;
+}
+
+.gn-loader__logo {
+  position: relative;
+  width: min(17.5rem, 56vw);
+  aspect-ratio: 2025 / 1533;
+}
+
+.gn-loader__logo > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Same two glow layers as the link previews, at the same strength. */
+.gn-loader__glow {
+  opacity: 0;
+  filter: blur(0.65rem);
+  --gn-glow: 0.5;
+  animation: gn-loader-glow 0.6s ease-out 0.42s both;
+}
+
+.gn-loader__glow--wide {
+  filter: blur(2.05rem);
+  --gn-glow: 0.42;
+}
+
+.gn-loader__frame rect {
+  stroke-dasharray: 1;
+  animation: gn-loader-draw 0.66s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+.gn-loader__letters {
+  animation: gn-loader-wipe 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+.gn-loader__word {
+  animation: gn-loader-wipe 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.46s both;
+}
+
+@keyframes gn-loader-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes gn-loader-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes gn-loader-glow {
+  from { opacity: 0; }
+  to { opacity: var(--gn-glow); }
+}
+
+@keyframes gn-loader-show {
+  to { opacity: 1; }
+}
+
+@keyframes gn-loader-lift {
+  from { transform: none; }
+  99% { visibility: visible; }
+  to { transform: translateY(-101%); visibility: hidden; }
+}
+
+@keyframes gn-loader-fade {
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* The finished logo, held briefly, then a plain fade. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --gn-loader-exit: 0.35s; }
+  .gn-loader { animation: gn-loader-fade 0.15s linear 0.35s both !important; }
+  .gn-loader::after { display: none; }
+  .gn-loader__frame rect,
+  .gn-loader__letters,
+  .gn-loader__word { animation: none !important; }
+  .gn-loader__glow { animation: none !important; opacity: var(--gn-glow); }
+}
+
+@media print {
+  .gn-loader { display: none; }
+}

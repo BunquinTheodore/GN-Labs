@@ -31,8 +31,8 @@ export default function AboutPage() {
       />
 
       <Band theme="light" id="team" eyebrow="The team" title="Who we are">
-        <div className="grid gap-5 md:grid-cols-2">
-          <div className="deck-box relative aspect-[4/5] overflow-hidden">
+        <div className="gn-row-2 grid gap-5 md:grid-cols-2">
+          <div className="deck-box gn-ink relative aspect-[4/5]">
             <Image
               src="/team-01.jpg"
               alt="The GN Labs team gathered around a glowing gn Ventures sign"
@@ -53,7 +53,7 @@ export default function AboutPage() {
           </Box>
         </div>
 
-        <div className="mt-5 grid gap-5 md:grid-cols-2">
+        <div className="gn-row-2 mt-5 grid gap-5 md:grid-cols-2">
           {values.map((value) => (
             <Box key={value.title} title={value.title}>
               <BoxBody>{value.body}</BoxBody>

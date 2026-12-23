@@ -45,7 +45,7 @@ export default function ServicesPage() {
       />
 
       <Band theme="light" id="approach" eyebrow="How we work" title="Scope, pilot, rollout">
-        <ol className="grid gap-5 md:grid-cols-3">
+        <ol className="gn-row-3 grid gap-5 md:grid-cols-3">
           {approach.map((item) => (
             <NumberedBox
               key={item.step}

@@ -53,8 +53,11 @@ export function SmoothScroll() {
   // A clicked page opens at its top. Back/forward keeps the restored position.
   const popped = useRef(false);
   const firstLoad = useRef(true);
+  const shown = useRef(pathname);
   useEffect(() => {
-    const onPop = () => (popped.current = true);
+    // Only between pages: a step back inside this one (a section link, a form step) changes nothing here,
+    // and must not make the next clicked page open halfway down.
+    const onPop = () => (popped.current = location.pathname !== shown.current);
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
@@ -63,6 +66,7 @@ export function SmoothScroll() {
     const keep = firstLoad.current || popped.current;
     firstLoad.current = false;
     popped.current = false;
+    shown.current = pathname;
     // stop() cancels in-flight momentum; scrollTo alone returns early when its target already matches.
     lenis.current?.stop();
     const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;

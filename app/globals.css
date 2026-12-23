@@ -29,6 +29,8 @@
   --cta: #caf14a;
   --cta-foreground: #050605;
   --error: #ff9b91;
+  /* What a band is drawn on. Unlike --ink it stays the same inside a lime box. */
+  --paper: #050605;
 }
 
 .theme-light {
@@ -41,6 +43,7 @@
   --cta: #caf14a;
   --cta-foreground: #050605;
   --error: #a8190f;
+  --paper: #fff;
 }
 
 .theme-dark .deck-invert,
@@ -113,6 +116,13 @@
 
 :root {
   --radius: 0rem;
+  --gn-draw: cubic-bezier(0.3, 0.2, 0.1, 1);
+  /* When the loading screen's curtain is halfway past the cover. */
+  --gn-cover: calc(var(--gn-loader-exit) + 0.2s);
+}
+/* Pages opened after the first one have no curtain to wait for. */
+[data-loaded] {
+  --gn-cover: 0s;
 }
 
 .theme-dark,
@@ -189,8 +199,19 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* One focus mark for everything the keyboard can reach: the deck's square line. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  /* Places the focus is moved to, such as the title of the next step, need no mark. */
+  [tabindex="-1"]:focus-visible {
+    outline: none;
+  }
   html {
     @apply font-sans;
+    /* The sticky header covers this much: section links, focus and find-in-page stop below it. */
+    scroll-padding-top: 65px;
   }
   body {
     @apply bg-background text-foreground;
@@ -313,79 +334,11 @@
       linear-gradient(var(--ink), var(--ink)) padding-box,
       linear-gradient(90deg, var(--cyan), var(--amber)) border-box;
   }
-
-  /* -------------------------------------------------------------------
-     Intro splash, same as GN Academy and GN Club: the wordmark rises in,
-     a bar fills with the logo colours, then the curtain lifts. Pure CSS,
-     on every full page load (see components/splash.tsx).
-  ------------------------------------------------------------------- */
-  .gn-splash {
-    position: fixed;
-    inset: 0;
-    z-index: 999;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    background: #050605;
-    animation: gn-splash-out 0.3s cubic-bezier(0.76, 0, 0.24, 1) 0.5s forwards;
-  }
-  .gn-splash-title {
-    font-family: var(--font-title);
-    font-weight: 300;
-    font-size: clamp(1.5rem, 2.9vw + 0.9rem, 2.6rem);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #fafafa;
-    animation: gn-splash-title 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .gn-splash-bar {
-    width: 9rem;
-    height: 2px;
-    border-radius: 2px;
-    transform-origin: left;
-    background: linear-gradient(90deg, #17c9e2, #caf14a, #f5dc2c);
-    animation: gn-splash-bar 0.5s cubic-bezier(0.65, 0, 0.35, 1) both;
-  }
-
-  /* Keeps the page out of the tab order while the splash covers it. */
-  .gn-content-guard {
-    visibility: hidden;
-    animation: gn-content-reveal 1ms linear 0.55s forwards;
-  }
-
-  @keyframes gn-content-reveal {
-    to {
-      visibility: visible;
-    }
-  }
-  @keyframes gn-splash-title {
-    from {
-      opacity: 0;
-      translate: 0 0.5rem;
-    }
-  }
-  @keyframes gn-splash-bar {
-    from {
-      transform: scaleX(0);
-    }
-  }
-  @keyframes gn-splash-out {
-    99% {
-      visibility: visible;
-    }
-    100% {
-      transform: translateY(-100%);
-      visibility: hidden;
-      pointer-events: none;
-    }
-  }
 }
 
 /* ---------------------------------------------------------------------
-   Motion and micro-interactions. Everything that moves sits inside
-   no-preference, and every element is fully visible without it.
+   Controls. Only things you can choose fill up. A box that is there to
+   be read gets a heavier line under the pointer, nothing more.
 --------------------------------------------------------------------- */
 @layer components {
   .gn-skip {
@@ -406,163 +359,347 @@
   .gn-underline {
     background: linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat;
     transition:
-      background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      background-size 0.25s var(--gn-draw),
       color 0.2s ease;
   }
-  .gn-underline:hover,
   .gn-underline:focus-visible,
   .gn-underline[aria-current="page"] {
     background-size: 100% 2px;
   }
-
-  /* Boxes warm up under the pointer without moving. */
-  .deck-box {
-    transition:
-      border-color 0.25s ease,
-      background-color 0.25s ease,
-      box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  }
   @media (hover: hover) {
-    .deck-box:not(.deck-invert):hover {
-      border-color: var(--brand-text);
-      background-color: color-mix(in srgb, #caf14a 7%, var(--ink));
-      box-shadow:
-        inset 0 0 0 1px var(--brand-text),
-        0 16px 34px -16px color-mix(in srgb, var(--brand-text) 60%, transparent);
+    .gn-underline:hover {
+      background-size: 100% 2px;
     }
   }
-  .deck-numeral {
-    transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Choosing fills the box. Buttons and linked boxes (.gn-fill) fill under the pointer or the keyboard
+     focus, from the edge it came from (components/fill-direction.tsx; from the left without it).
+     An answer (.gn-answer) fills once it is picked. */
+  .gn-fill,
+  .gn-answer {
+    position: relative;
+    isolation: isolate;
   }
-  .deck-box-title {
-    transition: color 0.25s ease;
+  .gn-fill::before,
+  .gn-answer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--gn-fill, #caf14a);
+    /* Open, the shape is a pixel wider than the box, or a hairline shows along its edges on sharp screens. */
+    clip-path: inset(-1px 100% -1px 0);
+    transition: clip-path 0.2s var(--gn-draw);
   }
-  .deck-box > img {
-    transition: scale 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  .gn-answer::before {
+    inset: -1px;
   }
-  .deck-box:hover > img {
-    scale: 1.07;
+  .gn-fill:has(a:focus-visible)::before,
+  .gn-answer:has(:checked)::before {
+    clip-path: inset(-1px);
+  }
+  .gn-fill:active::before {
+    clip-path: inset(-1px);
+    transition-duration: 0s;
+  }
+  @media (hover: hover) {
+    .gn-fill:hover::before {
+      clip-path: inset(-1px);
+    }
+  }
+
+  /* A box that is one big link. Filled, it looks like the deck's own lime box. */
+  .deck-box.gn-fill {
+    &:has(a:focus-visible) {
+      outline: 2px solid var(--mist);
+      outline-offset: 3px;
+    }
+    &:active,
+    &:has(a:focus-visible) {
+      --brand-text: #050605;
+      --mist-dim: #2f3818;
+    }
+    @media (hover: hover) {
+      &:hover {
+        --brand-text: #050605;
+        --mist-dim: #2f3818;
+      }
+    }
+  }
+  .deck-box .deck-numeral {
+    transition: color 0.2s ease;
+  }
+
+  .deck-box.gn-ink:not(.deck-invert, .gn-fill) {
+    outline: 1px solid transparent;
+    transition: outline-color 0.15s ease;
+    @media (hover: hover) {
+      &:hover {
+        outline-color: var(--line);
+      }
+    }
+  }
+
+  .gn-answer {
+    border: 1px solid color-mix(in srgb, var(--mist) 35%, transparent);
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .gn-answer:active {
+    border-color: var(--lime);
+  }
+  .gn-answer:has(:checked) {
+    border-color: var(--lime);
+    color: #050605;
+  }
+  .gn-answer:has(:focus-visible) {
+    outline: 2px solid var(--mist);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .gn-answer:hover {
+      border-color: var(--lime);
+    }
+  }
+
+  /* Checkbox and radio in the deck's own line. The marks are borders, so high-contrast modes keep them. */
+  .gn-tick {
+    appearance: none;
+    display: grid;
+    place-content: center;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1px solid currentColor;
+  }
+  .gn-tick[type="radio"] {
+    border-radius: 50%;
+  }
+  .gn-tick::before {
+    content: "";
+    transition:
+      clip-path 0.15s var(--gn-draw),
+      scale 0.15s var(--gn-draw);
+  }
+  .gn-tick[type="checkbox"]::before {
+    width: 0.4rem;
+    height: 0.75rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    translate: 0 -0.1rem;
+    clip-path: inset(100% 0 0 0);
+  }
+  .gn-tick[type="checkbox"]:checked::before {
+    clip-path: inset(0);
+  }
+  .gn-tick[type="radio"]::before {
+    border: 0.3125rem solid currentColor;
+    border-radius: 50%;
+    scale: 0;
+  }
+  .gn-tick[type="radio"]:checked::before {
+    scale: 1;
+  }
+  .gn-answer .gn-tick:focus-visible {
+    outline: none;
+  }
+  .gn-tick[aria-invalid="true"] {
+    border-color: var(--error);
   }
 
   [data-slot="input"],
   [data-slot="textarea"],
   [data-slot="select-trigger"] {
     transition:
-      border-color 0.2s ease,
-      box-shadow 0.25s ease,
-      background-color 0.2s ease;
+      border-color 0.15s ease,
+      background-color 0.15s ease;
   }
-  [data-slot="input"]:hover,
-  [data-slot="textarea"]:hover,
-  [data-slot="select-trigger"]:hover {
-    border-color: var(--mist);
+  @media (hover: hover) {
+    :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]):not([aria-invalid="true"]):hover {
+      border-color: var(--mist);
+    }
   }
   input,
   textarea {
     caret-color: var(--brand-text);
+    /* Keeps the label in view when the cursor is put in a field. */
+    scroll-margin-top: 2.5rem;
   }
-  [data-slot="badge"] {
-    transition:
-      border-color 0.2s ease,
-      background-color 0.2s ease;
+
+  /* The steps of the assessment share one cell. The questions keep its height even when they are out of
+     sight, so Continue stays under the thumb; the longer last steps (.gn-pane-tall) only count when open. */
+  .gn-pane {
+    grid-area: 1 / 1;
+    min-width: 0;
   }
-  [data-slot="badge"]:hover {
-    border-color: var(--brand-text);
+  .gn-pane:not([data-at="now"]) {
+    visibility: hidden;
+  }
+  .gn-pane-tall:not([data-at="now"]) {
+    height: 0;
+    overflow: hidden;
+  }
+
+  /* Waiting for the server: a line runs along the button. Without motion it is simply there. */
+  .gn-sending::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: currentColor;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @media (hover: hover) {
-    .deck-box:hover .deck-numeral {
-      translate: 0 -8px;
-    }
-    .deck-box:not(.deck-invert):hover .deck-box-title {
-      color: var(--brand-text);
-    }
-  }
-  .gn-page {
-    animation: gn-fade 0.35s ease backwards;
-  }
-  .gn-menu {
-    animation: gn-menu-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-  .gn-step {
-    animation: gn-step-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-  main [role="alert"],
-  main .text-destructive {
-    animation: gn-menu-in 0.25s ease backwards;
-  }
-  main form ~ *,
-  main [role="status"] {
-    animation: gn-step-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+/* ---------------------------------------------------------------------
+   Motion. The page is a drawing that gets inked as you read it: straight
+   lines, left to right, no bounce, blur or float.
+
+   The ink is a veil in the colour of the paper that draws back over
+   content that is already there, so text is never hidden: it goes from
+   pencil grey to full ink. Print, reduced motion and browsers without
+   scroll timelines get the finished drawing.
+--------------------------------------------------------------------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .gn-page > section:first-child h1::after,
+  .gn-page > section:first-child .gn-primary::after,
+  .gn-ink::after {
+    position: absolute;
+    background: var(--paper);
+    transform: scaleX(0);
+    transform-origin: right;
+    pointer-events: none;
   }
 
-  /* Cover of each page: elements arrive in reading order on load. */
-  .gn-page > section:first-child > div > * {
-    animation: gn-rise 0.85s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    animation-delay: calc(var(--gn-i, 0) * 110ms + var(--gn-wait, 0s));
+  /* The cover stands under the loading screen from the first paint. As the curtain passes, the
+     headline is inked and the main button, until then an empty box, fills up. */
+  .gn-page > section:first-child h1,
+  .gn-ink {
+    position: relative;
   }
-  .gn-page > section:first-child > div > :nth-child(2) { --gn-i: 1; }
-  .gn-page > section:first-child > div > :nth-child(3) { --gn-i: 2; }
-  .gn-page > section:first-child > div > :nth-child(4) { --gn-i: 3; }
-  .gn-page > section:first-child > div > :nth-child(n + 5) { --gn-i: 4; }
-  /* On a full load, wait for the splash curtain. Only the delay changes, so
-     nothing replays when [data-loaded] lands. */
-  html:not([data-loaded]) .gn-page > section:first-child > div > * {
-    --gn-wait: 0.55s;
+  .gn-page > section:first-child h1::after {
+    content: "";
+    inset: 0;
+    opacity: 0.8;
+    animation: gn-draw-back 0.6s var(--gn-draw) var(--gn-cover) backwards;
+  }
+  .gn-page > section:first-child .gn-primary::after {
+    content: "";
+    inset: 0;
+    animation: gn-draw-back 0.35s var(--gn-draw) calc(var(--gn-cover) + 0.2s) backwards;
   }
 
-  /* Everything below the cover reveals as it scrolls into view. Browsers
-     without scroll-driven animations simply show it. */
-  @supports (animation-timeline: view()) {
-    .gn-page > section:not(:first-child) :is(.deck-eyebrow, .deck-title, .deck-intro, .deck-box:not(:has(form))),
-    footer > div > * {
-      animation: gn-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-    .gn-page > section:not(:first-child) .deck-box :is(.deck-eyebrow, .deck-title) {
-      animation: none;
-    }
-    .gn-page > section:not(:first-child) .deck-box:nth-child(3n + 2) {
-      animation-range: entry 12% entry 110%;
-    }
-    .gn-page > section:not(:first-child) .deck-box:nth-child(3n + 3) {
-      animation-range: entry 24% entry 120%;
-    }
-    footer > div > * {
-      animation-name: gn-fade;
-      animation-range: entry 0% entry 30%;
-    }
+  /* The curtain's edge lands on the header and draws back into the reading line. */
+  header.sticky::before,
+  header.sticky::after {
+    position: absolute;
+    inset: auto 0 -3px;
+    height: 4px;
+    transform-origin: left;
+    background: linear-gradient(90deg, #17c9e2, #caf14a, #f5dc2c);
+    box-shadow: 0 1px 6px rgb(202 241 74 / 0.35);
+  }
+  header.sticky::before {
+    content: "";
+    transform: scaleX(0);
+    animation: gn-draw-back 0.5s var(--gn-draw) calc(var(--gn-loader-exit) + 0.4s) backwards;
+  }
 
+  @supports (animation-timeline: view()) and (animation-range: cover 0px) {
     header.sticky::after {
       content: "";
-      position: absolute;
-      inset: auto 0 -3px;
-      height: 4px;
-      box-shadow: 0 1px 6px rgb(202 241 74 / 0.35);
-      transform-origin: left;
-      background: linear-gradient(90deg, #17c9e2, #caf14a, #f5dc2c);
       animation: gn-progress linear both;
       animation-timeline: scroll(root);
     }
+
+    .gn-page > section:not(:first-child) .gn-ink {
+      view-timeline: --gn-ink;
+    }
+    .gn-page > section:not(:first-child) .gn-ink::after {
+      content: "";
+      inset: -1px;
+      opacity: 0.45;
+      animation: gn-draw-back linear backwards;
+      animation-timeline: --gn-ink;
+      /* Lengths, not percentages, so it is always done before the footer can stop the scroll. */
+      --gn-pen-down: calc(2.5rem + var(--gn-col, 0) * 4.25rem);
+      animation-range: cover var(--gn-pen-down) cover calc(var(--gn-pen-down) + var(--gn-stroke, 11.5rem));
+    }
+    .gn-page > section:not(:first-child) .gn-ink:focus-within::after {
+      animation: none;
+    }
+    /* Side by side, one pen crosses the row, and is done by the time the whole row is in view. */
+    @media (width >= 48rem) {
+      .gn-row-2 > * {
+        --gn-stroke: 8rem;
+      }
+      .gn-row-2 > :nth-child(2n) {
+        --gn-col: 1;
+      }
+    }
+    @media (width >= 64rem) {
+      .gn-row-3 > * {
+        --gn-stroke: 7rem;
+      }
+      .gn-row-3 > :nth-child(3n + 2) {
+        --gn-col: 1;
+      }
+      .gn-row-3 > :nth-child(3n) {
+        --gn-col: 2;
+      }
+    }
   }
 
-  @keyframes gn-fade {
-    from { opacity: 0; }
+  main [role="alert"] {
+    animation: gn-write 0.18s var(--gn-draw) backwards;
   }
-  @keyframes gn-rise {
-    from { opacity: 0; translate: 0 44px; }
+  .gn-pane {
+    transition:
+      opacity 0.18s ease-out,
+      translate 0.18s var(--gn-draw);
   }
-  @keyframes gn-menu-in {
-    from { opacity: 0; translate: 0 -6px; }
+  .gn-pane[data-at="before"] {
+    opacity: 0;
+    translate: -1.5rem 0;
   }
-  @keyframes gn-step-in {
-    from { opacity: 0; translate: 32px 0; }
+  .gn-pane[data-at="after"] {
+    opacity: 0;
+    translate: 1.5rem 0;
+  }
+  .gn-sending::after {
+    animation: gn-sending 1.2s linear infinite;
+  }
+  /* Icons of the sent screens: drawn once. */
+  .gn-drawn > * {
+    stroke-dasharray: 64;
+    animation: gn-line 0.5s linear backwards;
+  }
+  .gn-drawn > :nth-child(2) {
+    stroke-dasharray: 10;
+    --gn-length: 10;
+    animation-duration: 0.2s;
+    animation-delay: 0.45s;
+  }
+
+  @keyframes gn-draw-back {
+    from { transform: scaleX(1); }
   }
   @keyframes gn-progress {
     from { transform: scaleX(0); }
+  }
+  @keyframes gn-write {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+  }
+  @keyframes gn-line {
+    from { stroke-dashoffset: var(--gn-length, 64); }
+  }
+  @keyframes gn-sending {
+    0% { transform: scaleX(0); transform-origin: left; }
+    50% { transform: scaleX(1); transform-origin: left; }
+    50.01% { transform: scaleX(1); transform-origin: right; }
+    100% { transform: scaleX(0); transform-origin: right; }
   }
 }
 
@@ -575,11 +712,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
-  }
-  .gn-splash,
-  .gn-splash-bar,
-  .gn-content-guard {
-    animation-delay: 0.15s !important;
   }
 }
 

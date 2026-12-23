@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Check } from "lucide-react";
+import { ArrowDown, Check } from "lucide-react";
 import { AssessmentForm } from "@/components/assessment-form";
 import { Band, ButtonLink } from "@/components/deck/primitives";
 
@@ -25,9 +25,15 @@ export default function AssessmentPage() {
         title="Get your free AI starting plan"
         intro="Five questions, about two minutes. Our team reads your answers and emails you a short plan written for your business."
         actions={
-          <ButtonLink href="/consultation" variant="outline">
-            Book a Consultation
-          </ButtonLink>
+          <>
+            <ButtonLink href="#assessment">
+              Get my free plan
+              <ArrowDown aria-hidden="true" />
+            </ButtonLink>
+            <ButtonLink href="/consultation" variant="outline">
+              Book a Consultation
+            </ButtonLink>
+          </>
         }
       />
       <Band theme="light" id="form">

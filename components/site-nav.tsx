@@ -2,10 +2,11 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { GnMark } from "@/components/gn/gn-mark";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/deck/primitives";
+import { PlanLink } from "@/components/plan-link";
 
 const links = [
   { href: "/takeover", label: "Offer" },
@@ -66,14 +67,7 @@ export function SiteNav() {
     <header className="theme-dark sticky top-0 z-40 w-full border-b border-lime/25">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center transition-[scale] duration-300 ease-out hover:scale-105 active:scale-95" aria-label="GN Labs, home">
-          <Image
-            src="/brand/gn-labs-logo-mark.png"
-            alt="GN Labs"
-            width={618}
-            height={455}
-            priority
-            className="h-11 w-auto max-w-none lg:h-9"
-          />
+          <GnMark className="h-10 max-w-none lg:h-9" priority />
         </Link>
 
         <div className="hidden items-center gap-6 lg:flex xl:gap-9">
@@ -82,7 +76,7 @@ export function SiteNav() {
               key={link.href}
               href={link.href}
               aria-current={current(link.href)}
-              className="gn-underline py-2 text-[0.75rem] font-bold tracking-[0.16em] text-mist-dim uppercase transition-colors hover:text-mist aria-[current=page]:text-mist"
+              className="gn-underline py-2 text-[0.75rem] font-bold tracking-[0.16em] text-mist-dim uppercase hover:text-mist aria-[current=page]:text-mist"
             >
               {link.label}
             </Link>
@@ -93,16 +87,16 @@ export function SiteNav() {
           <ButtonLink href="/consultation" variant="outline" size="sm" className="hidden lg:inline-flex">
             Book a Consultation
           </ButtonLink>
-          <ButtonLink href="/assessment" size="sm" className="hidden sm:inline-flex">
+          <PlanLink size="sm" className="hidden sm:inline-flex">
             Get my free plan
-          </ButtonLink>
+          </PlanLink>
 
           <Button
             ref={toggleRef}
             type="button"
             variant="outline"
             size="icon"
-            className="gn-burger-btn size-11 lg:hidden"
+            className="gn-burger-btn size-11 lg:hidden print:hidden"
             aria-expanded={open}
             aria-controls={menuId}
             aria-label={open ? "Close menu" : "Open menu"}
@@ -123,7 +117,7 @@ export function SiteNav() {
         ref={panelRef}
         data-open={open}
         inert={!open}
-        className={`gn-sheet lg:hidden ${open ? "border-t border-glass-border" : ""}`}
+        className={`gn-sheet lg:hidden print:hidden! ${open ? "border-t border-glass-border" : ""}`}
       >
         <div className="px-4 sm:px-6">
           <div className="flex flex-col gap-1 pb-4 pt-2">
@@ -140,14 +134,9 @@ export function SiteNav() {
               </Link>
             ))}
             <div className="gn-sheet-item mt-2 flex flex-col gap-2" style={{ "--i": links.length } as React.CSSProperties}>
-              <ButtonLink
-                href="/assessment"
-                onClick={() => setOpen(false)}
-                size="sm"
-                className="justify-center sm:hidden"
-              >
+              <PlanLink onClick={() => setOpen(false)} size="sm" className="h-11 justify-center sm:hidden">
                 Get my free plan
-              </ButtonLink>
+              </PlanLink>
               <ButtonLink
                 href="/consultation"
                 variant="outline"
