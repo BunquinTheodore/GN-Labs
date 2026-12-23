@@ -7,12 +7,31 @@ export type FieldRule = {
   required?: string;
   min?: { length: number; message: string };
   email?: boolean;
-  /** Keeps line breaks. Otherwise control characters become spaces. */
+  /** Keeps line breaks. Otherwise they become spaces. */
   multiline?: boolean;
 };
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const CONTROL_CHARS = /[\u0000-\u001f\u007f\u2028\u2029]+/g;
+/**
+ * Trims text and removes what nobody can see: control characters, direction
+ * overrides and zero-width characters. The joiners U+200C and U+200D stay,
+ * because Persian, Hindi and emoji need them.
+ */
+export function cleanText(value: string, multiline = false): string {
+  return value
+    .replace(/\r\n?/g, "\n")
+    .replace(multiline ? /[^\P{Cc}\n\t]/gu : /[\p{Cc}\u2028\u2029]+/gu, multiline ? "" : " ")
+    .replace(/(?![\u200c\u200d])\p{Cf}/gu, "")
+    .replace(/\p{Cs}/gu, "\ufffd")
+    .trim();
+}
+
+const EMAIL_RE =
+  /^[^\s@.,;:<>()[\]"\\]+(\.[^\s@.,;:<>()[\]"\\]+)*@([\p{L}\p{M}\p{N}-]+\.)+(\p{L}[\p{L}\p{M}]+|xn--[a-z0-9-]+)$/iu;
+
+/** True for one plain address, without a display name or a second address. */
+export function isEmail(value: string): boolean {
+  return value.length <= 254 && EMAIL_RE.test(value);
+}
 
 /** Validates an untrusted request body and keeps only the fields in `rules`. */
 export function parseFields<K extends string>(
@@ -29,13 +48,13 @@ export function parseFields<K extends string>(
       errors[key] = `${rule.label} must be text.`;
       continue;
     }
-    const value = (rule.multiline ? raw : raw.replace(CONTROL_CHARS, " ")).trim();
+    const value = cleanText(raw, rule.multiline);
 
     if (value.length > rule.max) {
       errors[key] = `Keep it under ${rule.max} characters.`;
     } else if (rule.required && !value) {
       errors[key] = rule.required;
-    } else if (rule.email && !EMAIL_RE.test(value)) {
+    } else if (rule.email && !isEmail(value)) {
       errors[key] = "Enter a valid email address.";
     } else if (rule.min && value.length < rule.min.length) {
       errors[key] = rule.min.message;

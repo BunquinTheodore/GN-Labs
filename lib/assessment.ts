@@ -1,6 +1,8 @@
 // The onboarding questions, shared by the form (client) and the API route
 // (server), so both validate against the same list.
 
+import { cleanText, isEmail } from "./fields.ts";
+
 type ChoiceQuestion = {
   id: string;
   label: string;
@@ -76,7 +78,7 @@ export const questions: readonly Question[] = [
 export function answerError(question: Question, value: unknown): string | null {
   const list = Array.isArray(value) ? value : [];
   if (question.kind === "text") {
-    const text = list.length === 1 && typeof list[0] === "string" ? list[0].trim() : "";
+    const text = list.length === 1 && typeof list[0] === "string" ? cleanText(list[0]) : "";
     if (!text) return "Type a short answer to continue.";
     if (text.length > MAX_TEXT) return `Keep it under ${MAX_TEXT} characters.`;
     return null;
@@ -89,14 +91,10 @@ export function answerError(question: Question, value: unknown): string | null {
   return null;
 }
 
-const EMAIL_RE = /^[^\s@.]+(\.[^\s@.]+)*@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.\d]{2,}$/;
-
 export function emailError(value: unknown): string | null {
-  const email = typeof value === "string" ? value.trim() : "";
+  const email = typeof value === "string" ? cleanText(value) : "";
   if (!email) return "Enter your email address.";
-  if (email.length > 254 || !EMAIL_RE.test(email)) {
-    return "Enter a valid email address, like name@company.com.";
-  }
+  if (!isEmail(email)) return "Enter a valid email address, like name@company.com.";
   return null;
 }
 
@@ -121,20 +119,20 @@ export function parseLead(
   for (const question of questions) {
     const error = answerError(question, raw[question.id]);
     if (error) errors[question.id] = error;
-    else answers[question.id] = (raw[question.id] as string[]).map((v) => v.trim()).join(", ");
+    else answers[question.id] = (raw[question.id] as string[]).map((v) => cleanText(v)).join(", ");
   }
 
   const badEmail = emailError(input.email);
   if (badEmail) errors.email = badEmail;
   if (input.consent !== true) errors.consent = "Tick the box so we can email you your plan.";
 
-  const name = typeof input.name === "string" ? input.name.trim() : "";
+  const name = typeof input.name === "string" ? cleanText(input.name) : "";
   if (name.length > 120) errors.name = "Keep your name under 120 characters.";
 
   if (Object.keys(errors).length > 0) return { errors };
   return {
     lead: {
-      email: (input.email as string).trim().toLowerCase(),
+      email: cleanText(input.email as string).toLowerCase(),
       name: name || undefined,
       answers,
       marketingOptIn: input.marketingOptIn === true,
