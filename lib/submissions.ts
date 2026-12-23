@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHmac } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
+import { GrpcStatus } from "firebase-admin/firestore";
 import { adminDb } from "./firebase-admin.ts";
 import { addHit } from "./rate-limit.ts";
 
@@ -57,9 +58,21 @@ export async function inTime<T>(work: Promise<T>, ms: number): Promise<T> {
   return result as T;
 }
 
+/** Writes a batch. False when it was refused because a document has changed since it was read. */
+async function commit(batch: FirebaseFirestore.WriteBatch): Promise<boolean> {
+  try {
+    await batch.commit();
+    return true;
+  } catch (error) {
+    const { code } = error as { code?: GrpcStatus };
+    if (code === GrpcStatus.ALREADY_EXISTS || code === GrpcStatus.FAILED_PRECONDITION) return false;
+    throw error;
+  }
+}
+
 /**
  * Stores a submission once, within the limits. The record and the visitor's
- * count change in one transaction, so requests that arrive together count too.
+ * count are written together, so requests that arrive together count too.
  */
 export async function saveSubmission(submission: Submission, now = Date.now()): Promise<SaveResult> {
   const { collection, values, extra, visitor } = submission;
@@ -79,23 +92,29 @@ export async function saveSubmission(submission: Submission, now = Date.now()): 
   const recordRef = adminDb().collection(collection).doc(id);
   const visitsRef = limitsRef(`${collection}-${digest(collection, visitor).slice(0, 3)}`);
 
-  const result = await adminDb().runTransaction<SaveResult>(async (tx) => {
-    const [record, visits] = await tx.getAll(recordRef, visitsRef);
+  const submittedAt = new Date(now).toISOString();
+  const filled = Object.entries(values).filter(([, value]) => value !== undefined && value !== "");
+  const record = { id, ...Object.fromEntries(filled), ...extra, submittedAt };
+
+  // Not a transaction, because its locks make requests that arrive together
+  // wait. When another one got in between, this starts again from the new
+  // count. Five visits in, the rest are over the limit, so ten tries are plenty.
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const [stored, visits] = await adminDb().getAll(recordRef, visitsRef);
     const hits = addHit(visits.get("hits") ?? [], now);
     if (!hits) return { status: "limited" };
-    tx.set(visitsRef, { hits });
-    if (record.exists) return { status: "repeat" };
 
-    const submittedAt = new Date(now).toISOString();
-    const filled = Object.entries(values).filter(([, value]) => value !== undefined && value !== "");
-    tx.create(recordRef, { id, ...Object.fromEntries(filled), ...extra, submittedAt });
-    return { status: "saved", id, submittedAt };
-  });
-  if (result.status !== "limited") {
+    const batch = adminDb().batch();
+    if (visits.exists) batch.update(visitsRef, { hits }, { lastUpdateTime: visits.updateTime });
+    else batch.create(visitsRef, { hits });
+    if (!stored.exists) batch.create(recordRef, record);
+    if (!(await commit(batch))) continue;
+
     totals.accepted++;
     totals.waiting++;
+    return stored.exists ? { status: "repeat" } : { status: "saved", id, submittedAt };
   }
-  return result;
+  throw new Error("other submissions kept getting in between");
 }
 
 // Updates of the shared totals run one at a time on each server, and each adds

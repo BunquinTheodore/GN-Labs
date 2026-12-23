@@ -4,7 +4,11 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { emulator } from "./test-env.ts";
 import { adminDb } from "./firebase-admin.ts";
-import { MAX_ALERTS_PER_DAY, MAX_PER_DAY, countSubmission, saveSubmission } from "./submissions.ts";
+import * as first from "./submissions.ts";
+
+// Another copy of the module shares nothing in memory, like a second server.
+const second: typeof first = await import("./submissions.ts?second" as string);
+const { MAX_ALERTS_PER_DAY, MAX_PER_DAY } = first;
 
 const options = { skip: !emulator && "FIRESTORE_EMULATOR_HOST is not set" };
 const NOON = Date.parse("2026-12-01T12:00:00Z");
@@ -17,8 +21,8 @@ function form() {
   return {
     collection,
     totals: adminDb().collection("labs_limits").doc(collection),
-    save: (name: string, visitor: string = randomUUID(), now = NOON) =>
-      saveSubmission({ collection, values: { name, skills: "" }, extra: { status: "pending" }, visitor }, now),
+    save: (name: string, visitor: string = randomUUID(), now = NOON, server = first) =>
+      server.saveSubmission({ collection, values: { name, skills: "" }, extra: { status: "pending" }, visitor }, now),
     stored: async () => (await docs(collection)).map((doc) => doc.data()),
     limits: async () => (await docs("labs_limits")).filter((doc) => doc.id.startsWith(collection)).map((doc) => doc.data()),
   };
@@ -43,19 +47,22 @@ test("stores a submission sent several times at once only once", options, async 
   assert.equal((await stored()).length, 1);
 });
 
-test("holds the visitor limit when requests arrive at once", options, async () => {
+test("holds the visitor limit when requests reach two servers at once", options, async () => {
   const { save, stored } = form();
-  const results = await Promise.all(Array.from({ length: 8 }, (_, i) => save(`Ana ${i}`, "203.0.113.7")));
+  const results = await Promise.all(
+    Array.from({ length: 8 }, (_, i) => save(`Ana ${i}`, "203.0.113.7", NOON, [first, second][i % 2])),
+  );
   assert.deepEqual(statuses(results), { saved: 5, limited: 3 });
   assert.equal((await stored()).length, 5);
 });
 
-test("does not make visitors wait on each other", options, async () => {
+test("answers quickly when many visitors, or one address, send at the same moment", options, async () => {
   const { save } = form();
   const started = Date.now();
-  const results = await Promise.all(Array.from({ length: 10 }, (_, i) => save(`Visitor ${i}`)));
-  assert.deepEqual(statuses(results), { saved: 10 });
-  assert.ok(Date.now() - started < 1000);
+  const visitors = Array.from({ length: 10 }, (_, i) => save(`Visitor ${i}`));
+  const sameAddress = Array.from({ length: 5 }, (_, i) => save(`Ana ${i}`, "203.0.113.7"));
+  assert.deepEqual(statuses(await Promise.all([...visitors, ...sameAddress])), { saved: 15 });
+  assert.ok(Date.now() - started < 1500);
 });
 
 test("stops at the daily limit, without asking the database again, until the next day", options, async () => {
@@ -70,9 +77,9 @@ test("stops at the daily limit, without asking the database again, until the nex
 
 test("counts every submission, and hands out a limited number of alerts a day", options, async () => {
   const { collection, save, totals } = form();
-  const send = async (name: string, now = NOON) => {
-    const { status } = await save(name, undefined, now);
-    return countSubmission(collection, status === "saved", now);
+  const send = async (name: string, now = NOON, server = first) => {
+    const { status } = await save(name, undefined, now, server);
+    return server.countSubmission(collection, status === "saved", now);
   };
   const names = Array.from({ length: MAX_ALERTS_PER_DAY + 5 }, (_, i) => `Visitor ${i}`);
   const alerts = await Promise.all([...names, names[0]].map((name) => send(name)));
@@ -80,6 +87,7 @@ test("counts every submission, and hands out a limited number of alerts a day", 
     alerts.filter((alert) => alert !== null).sort((a, b) => a - b),
     names.slice(0, MAX_ALERTS_PER_DAY).map((_, i) => i + 1),
   );
-  assert.deepEqual((await totals.get()).data(), { date: "2026-12-01", accepted: names.length + 1, alerts: 20 });
+  assert.equal(await send("Ben", NOON, second), null, "the servers share the limit");
+  assert.deepEqual((await totals.get()).data(), { date: "2026-12-01", accepted: names.length + 2, alerts: 20 });
   assert.equal(await send("Ana", NOON + DAY), 1);
 });
