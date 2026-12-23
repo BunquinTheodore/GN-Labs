@@ -1,10 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { CheckCircle2, Loader2, AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ErrorLine, Field, SendButton, SentPanel, useSendForm } from "@/components/form-kit";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -14,8 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Panel } from "@/components/panel";
-
-type FieldErrors = Record<string, string>;
+import { consultationRules } from "@/lib/form-rules";
 
 const budgetRanges = [
   { value: "under-5k", label: "Under $5,000" },
@@ -26,130 +22,46 @@ const budgetRanges = [
 ];
 
 export function ConsultationForm() {
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">(
-    "idle"
-  );
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [budgetRange, setBudgetRange] = useState<string | null>(null);
-  const [serverMessage, setServerMessage] = useState<string | null>(null);
+  const { status, errors, message, formProps, control, restart } = useSendForm("/api/consultation", consultationRules);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setStatus("submitting");
-    setErrors({});
-    setServerMessage(null);
-
-    const form = event.currentTarget;
-    const data = new FormData(form);
-
-    const payload = {
-      name: String(data.get("name") ?? ""),
-      company: String(data.get("company") ?? ""),
-      email: String(data.get("email") ?? ""),
-      automationGoal: String(data.get("automationGoal") ?? ""),
-      budgetRange: String(data.get("budgetRange") ?? "") || undefined,
-      preferredDate: String(data.get("preferredDate") ?? "") || undefined,
-    };
-
-    try {
-      const res = await fetch("/api/consultation", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const json = await res.json();
-
-      if (!res.ok || !json.success) {
-        setErrors(json.errors ?? {});
-        setServerMessage(json.message ?? "Something went wrong. Please try again.");
-        setStatus("error");
-        return;
-      }
-
-      setServerMessage(json.message);
-      setStatus("success");
-      form.reset();
-      setBudgetRange(null);
-    } catch {
-      setServerMessage("Could not reach the server. Please try again.");
-      setStatus("error");
-    }
-  }
-
-  if (status === "success") {
+  if (status === "sent") {
     return (
-      <Panel className="flex flex-col items-center gap-3 py-12 text-center">
-        <CheckCircle2 className="size-10 text-mist" aria-hidden="true" />
-        <h2 className="text-3xl text-mist">
-          Request received
-        </h2>
-        <p className="max-w-md text-sm text-mist-dim">{serverMessage}</p>
-        <Button variant="outline" onClick={() => setStatus("idle")} className="mt-2">
-          Submit another request
-        </Button>
-      </Panel>
+      <SentPanel title="Request received" message={message} again="Submit another request" onAgain={restart} />
     );
   }
 
   return (
     <Panel as="section">
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="name">Name</Label>
-            <Input id="name" maxLength={120} name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} />
-            {errors.name && <FieldError id="name-error" message={errors.name} />}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="company">Company</Label>
-            <Input
-              id="company" maxLength={160}
-              name="company"
-              autoComplete="organization"
-              aria-invalid={Boolean(errors.company)} aria-describedby={errors.company ? "company-error" : undefined}
-            />
-            {errors.company && <FieldError id="company-error" message={errors.company} />}
-          </div>
+      <form {...formProps}>
+        <div className="grid gap-x-5 sm:grid-cols-2">
+          <Field name="name" label="Name" error={errors.name}>
+            <Input autoComplete="name" {...control("name")} />
+          </Field>
+          <Field name="company" label="Company" error={errors.company}>
+            <Input autoComplete="organization" {...control("company")} />
+          </Field>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email" maxLength={254}
-            name="email"
-            type="email"
-            autoComplete="email"
-            aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined}
-          />
-          {errors.email && <FieldError id="email-error" message={errors.email} />}
-        </div>
+        <Field name="email" label="Email" error={errors.email}>
+          <Input type="email" autoComplete="email" {...control("email")} />
+        </Field>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="automationGoal">
-            What do you want to automate or integrate?
-          </Label>
+        <Field name="automationGoal" label="What do you want to automate or integrate?" error={errors.automationGoal}>
           <Textarea
-            id="automationGoal" maxLength={5000}
-            name="automationGoal"
-            rows={5}
-            aria-invalid={Boolean(errors.automationGoal)} aria-describedby={errors.automationGoal ? "automationGoal-error" : undefined}
+            className="min-h-36"
             placeholder="e.g. Route inbound support emails to the right team and draft a first response"
+            {...control("automationGoal")}
           />
-          {errors.automationGoal && <FieldError id="automationGoal-error" message={errors.automationGoal} />}
-        </div>
+        </Field>
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="budgetRange">Budget range (optional)</Label>
-            <Select
-              name="budgetRange"
-              value={budgetRange}
-              onValueChange={(value) => setBudgetRange(value as string)}
-            >
+        <div className="grid gap-x-5 sm:grid-cols-2">
+          <Field name="budgetRange" label="Budget range (optional)">
+            <Select name="budgetRange" items={budgetRanges}>
               <SelectTrigger id="budgetRange" className="w-full">
                 <SelectValue placeholder="Select a range" />
               </SelectTrigger>
-              <SelectContent>
+              {/* Opens outside this band, so it has to be told the band's colours. */}
+              <SelectContent alignItemWithTrigger={false} className="theme-light">
                 {budgetRanges.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
@@ -157,34 +69,15 @@ export function ConsultationForm() {
                 ))}
               </SelectContent>
             </Select>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="preferredDate">Preferred date (optional)</Label>
-            <Input id="preferredDate" name="preferredDate" type="date" />
-          </div>
+          </Field>
+          <Field name="preferredDate" label="Preferred date (optional)">
+            <Input type="date" {...control("preferredDate")} />
+          </Field>
         </div>
 
-        {status === "error" && serverMessage && Object.keys(errors).length === 0 && (
-          <p className="flex items-center gap-2 text-sm text-destructive">
-            <AlertCircle className="size-4" aria-hidden="true" />
-            {serverMessage}
-          </p>
-        )}
-
-        <Button type="submit" size="lg" disabled={status === "submitting"} className="w-fit px-6">
-          {status === "submitting" && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-          {status === "submitting" ? "Sending" : "Book a Consultation"}
-        </Button>
+        <ErrorLine message={message ?? undefined} className="mb-2" />
+        <SendButton sending={status === "sending"}>Book a Consultation</SendButton>
       </form>
     </Panel>
-  );
-}
-
-function FieldError({ id, message }: { id: string; message: string }) {
-  return (
-    <p id={id} role="alert" className="flex items-center gap-1.5 text-sm text-destructive">
-      <AlertCircle className="size-3.5" aria-hidden="true" />
-      {message}
-    </p>
   );
 }
